@@ -6,7 +6,7 @@ import {
   MediaTaskStore,
   mediaCommandDownloadSchema,
   mediaCommandResultSchema,
-} from '../../../plugins/shared/media-plugin-template';
+} from '@xbrowser/plugin-kit/media-plugin-template';
 import plugin from '../../../plugins/gemini/index.ts';
 
 describe('media plugin template', () => {

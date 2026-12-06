@@ -4,7 +4,7 @@ import {
   markdownToHtml,
   insertImageAfter,
 } from '@xbrowser/plugin-kit/publishing/md-to-html';
-import { deriveSummary } from '../../plugins/shared/publishing/sites/51cto.js';
+import { deriveSummary } from '@xbrowser/plugin-kit/publishing/sites/51cto';
 
 describe('publishing/md-to-html', () => {
   describe('转义顺序（ERR-20261022-010 回归）', () => {

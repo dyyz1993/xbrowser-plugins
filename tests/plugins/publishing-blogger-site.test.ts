@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { bloggerPublisher, BLOGGER_BODY_IFRAME } from '../../plugins/shared/publishing/sites/blogger.js';
+import { bloggerPublisher, BLOGGER_BODY_IFRAME } from '@xbrowser/plugin-kit/publishing/sites/blogger';
 import type { PageAdapter } from '@xbrowser/plugin-kit/publishing/channel';
 
 /**

@@ -13,7 +13,7 @@ import {
   normalizeMediaStatus,
   normalizeMediaUrlKind,
   setMediaRuntimeForTests,
-} from '../../../plugins/shared/media-contract';
+} from '@xbrowser/plugin-kit/media-contract';
 
 describe('unified media contract', () => {
   it('defines the shared request, task, artifact, and download envelopes', () => {
