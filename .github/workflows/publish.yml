@@ -1,0 +1,24 @@
+name: Publish kit
+
+on:
+  push:
+    tags: ['kit-v*']
+
+jobs:
+  publish:
+    name: npm publish (@xbrowser/plugin-kit, Trusted Publishing)
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Publish
+        run: npm publish --access public
+        working-directory: packages/plugin-kit
+      - name: Published version
+        run: npm view @xbrowser/plugin-kit version
