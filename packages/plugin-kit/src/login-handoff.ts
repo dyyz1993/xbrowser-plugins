@@ -1,4 +1,4 @@
-import type { Page } from '../types.js';
+import type { Page } from './types.js';
 
 /**
  * `<site> login` 的统一流程（fail-closed 语义下必须「先检查、再交还」）。

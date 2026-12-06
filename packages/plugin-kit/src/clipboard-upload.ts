@@ -3,7 +3,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { promisify } from 'node:util';
 import { uploadFileViaDataTransfer } from './ai-chat-base.js';
-import type { Page } from '../types.js';
+import type { Page } from './types.js';
 
 const execFileAsync = promisify(execFile);
 

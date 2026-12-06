@@ -1,0 +1,8 @@
+{
+  "name": "xbrowser-plugins",
+  "private": true,
+  "version": "0.0.0",
+  "description": "xbrowser site and capability plugins — monorepo with @xbrowser/plugin-kit",
+  "license": "MIT",
+  "packageManager": "pnpm@10.0.0"
+}

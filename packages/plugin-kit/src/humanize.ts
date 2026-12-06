@@ -1,4 +1,4 @@
-import type { Page, Locator } from '../types.js';
+import type { Page, Locator } from './types.js';
 
 /**
  * Injectable sleeper: production defaults to a real setTimeout (true

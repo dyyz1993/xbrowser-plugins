@@ -1,5 +1,5 @@
 import type { CommandContext } from '@dyyz1993/xcli-core';
-import type { Page } from '../types.js';
+import type { Page } from './types.js';
 
 /**
  * 插件命令里反复出现的两个小工具（此前 `gp` / `buildTips` 在十来个插件里各有一份拷贝）。

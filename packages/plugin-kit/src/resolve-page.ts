@@ -1,5 +1,5 @@
 import type { CommandContext } from '@dyyz1993/xcli-core';
-import type { Page } from '../types.js';
+import type { Page } from './types.js';
 import { requirePage } from './page-context.js';
 
 export function resolvePage(ctx: CommandContext): { page: Page; tips: string[] } {

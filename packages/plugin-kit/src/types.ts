@@ -1,7 +1,7 @@
 /**
  * Shared plugin type surface (AGENTS.md §10.4 canonical location).
  *
- * 17+ plugins import Page/Locator/Response from '../types.js' — this file is
+ * 17+ plugins import Page/Locator/Response from './types.js' — this file is
  * the plugin-layer contract for the host CDP-driver page. Signatures are
  * deliberately permissive (wide option bags, Promise<unknown> returns) so
  * plugins type-check against call sites, not against driver internals.

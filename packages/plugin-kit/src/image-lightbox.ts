@@ -19,7 +19,7 @@
  * approach and does not need this lightbox helper.
  */
 
-import type { Page } from '../types.js';
+import type { Page } from './types.js';
 import { execSync } from 'child_process';
 import path from 'path';
 import fs from 'fs';
