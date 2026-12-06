@@ -1,10 +1,10 @@
 import { z } from 'zod/v4';
 import type { XCLIAPI } from '@dyyz1993/xcli-core';
 import { ok, fail } from '@dyyz1993/xcli-core';
-import type { Page } from '../types.js';
+import type { Page } from '@xbrowser/plugin-kit/types';
 import { backlinkPlatforms, categories, type BacklinkPlatform } from './backlinks-data.js';
 import { fetchVerificationCode, setupEmailConfig } from './email-helper.js';
-import { loginWithHandoff } from '../shared/login-handoff.js';
+import { loginWithHandoff } from '@xbrowser/plugin-kit/login-handoff';
 
 function proxyFetch(url: string, init?: RequestInit): Promise<Response> {
   const proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY || '';
@@ -1047,7 +1047,7 @@ export default function (xcli: XCLIAPI): void {
 
           const purposeSelect = page.locator('select[name="input_4"], select').first();
           if (await purposeSelect.isVisible()) {
-            const options = (purposeSelect as unknown as import('../types.js').PluginLocator).locator('option');
+            const options = (purposeSelect as unknown as import('@xbrowser/plugin-kit/types').PluginLocator).locator('option');
             const count = await options.count();
             for (let i = 0; i < count; i++) {
               const text = await options.nth(i).textContent();

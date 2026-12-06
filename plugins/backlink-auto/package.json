@@ -5,6 +5,7 @@
   },
   "author": "dyyz1993",
   "dependencies": {
+    "@xbrowser/plugin-kit": "^0.1.0",
     "zod": "^3.24.0"
   },
   "description": "自动注册+提交外链（CDP安全模式，CAPTCHA检测）",
@@ -27,8 +28,8 @@
       "sms",
       "read-email"
     ],
-  "license": "MIT",
-  "description": "自动注册+提交外链（CDP安全模式，CAPTCHA检测）",
+    "license": "MIT",
+    "description": "自动注册+提交外链（CDP安全模式，CAPTCHA检测）",
     "name": "backlink-auto",
     "sites": [],
     "slug": "backlink-auto",

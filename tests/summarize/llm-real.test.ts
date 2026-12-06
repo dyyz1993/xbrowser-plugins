@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { renderTopic } from '../../.xcli/plugins/summarize/render/flow-renderer.js';
-import type { Topic } from '../../.xcli/plugins/summarize/types.js';
+import { renderTopic } from '../../plugins/summarize/render/flow-renderer.js';
+import type { Topic } from '../../plugins/summarize/types.js';
 
 // 这个测试需要 OPENCODE_API_KEY 环境变量。没 key 时会降级模板（仍通过）。
 const topic: Topic = {

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import plugin from '../../.xcli/plugins/douyin/index.ts';
+import plugin from '../../plugins/douyin/index.ts';
 
 const mockSite = {
   command: vi.fn(),

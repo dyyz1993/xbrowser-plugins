@@ -1388,8 +1388,8 @@ export default function (xcli: XCLIAPI): void {
         while (Date.now() - startTime < timeout) {
           for (const sel of IFRAME_SELECTORS) {
             try {
-              const iframeEl = (page as unknown as import('../types.js').PluginPage).frameLocator(sel);
-              const count = await (iframeEl as unknown as import('../types.js').PluginFrame).locator('body').count();
+              const iframeEl = (page as unknown as import('@xbrowser/plugin-kit/types').PluginPage).frameLocator(sel);
+              const count = await (iframeEl as unknown as import('@xbrowser/plugin-kit/types').PluginFrame).locator('body').count();
               if (count > 0) {
                 tips.push(`已定位到 AI iframe`);
                 return iframeEl;
@@ -1410,7 +1410,7 @@ export default function (xcli: XCLIAPI): void {
                 const id = await iframe.getAttribute('id') ?? '';
                 const frameSelector = name ? `iframe[name="${name}"]` : id ? `iframe#${id}` : 'iframe';
                 tips.push(`已定位到 AI iframe (src: ${src.slice(0, 80)})`);
-                return (page as unknown as import('../types.js').PluginPage).frameLocator(frameSelector);
+                return (page as unknown as import('@xbrowser/plugin-kit/types').PluginPage).frameLocator(frameSelector);
               }
             } catch {
               // iframe access may fail, continue searching
@@ -1424,7 +1424,7 @@ export default function (xcli: XCLIAPI): void {
       }
 
       function extractTextFromFrame(frame: import('../types').Frame): Promise<string> {
-        return (frame as unknown as import('../types.js').PluginFrame).locator([
+        return (frame as unknown as import('@xbrowser/plugin-kit/types').PluginFrame).locator([
           ...RESPONSE_SELECTORS,
           '[class*="markdown"]',
           '[class*="text"]',
@@ -1582,7 +1582,7 @@ export default function (xcli: XCLIAPI): void {
         tips.push("尝试点击\"视频总结\"按钮...");
         let usedSummary = false;
         try {
-          await (aiFrame as unknown as import('../types.js').PluginFrame).click("text=视频总结", { timeout: 3000 });
+          await (aiFrame as unknown as import('@xbrowser/plugin-kit/types').PluginFrame).click("text=视频总结", { timeout: 3000 });
           usedSummary = true;
           tips.push("已点击\"视频总结\"按钮");
         } catch {

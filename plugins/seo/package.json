@@ -4,6 +4,7 @@
     "url": "https://marketplace.xbrowser.dev"
   },
   "dependencies": {
+    "@xbrowser/plugin-kit": "^0.1.0",
     "imapflow": "^1.0.0",
     "zod": "^3.24.0"
   },

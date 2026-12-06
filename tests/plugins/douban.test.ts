@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import douban from '../../.xcli/plugins/douban/index.js';
+import douban from '../../plugins/douban/index.js';
 
 const mockSite = { command: vi.fn(), login: vi.fn(), logout: vi.fn() };
 const mockXcli = { createSite: vi.fn(() => mockSite) };

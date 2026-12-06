@@ -2,7 +2,7 @@ import { z } from 'zod/v4';
 import type { XCLIAPI, CommandContext } from '@dyyz1993/xcli-core';
 import { ok, fail } from '@dyyz1993/xcli-core';
 /// <reference path="../types.d.ts" />
-import type { Page, Response } from '../types.js';
+import type { Page, Response } from '@xbrowser/plugin-kit/types';
 
 async function encodeURIComponentGBK(str: string): Promise<string> {
   const iconv = (await import('iconv-lite')).default as { encode: (s: string, enc: string) => Buffer };

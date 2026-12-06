@@ -1,6 +1,6 @@
 import { tipsText } from './_tips-helper.js';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import plugin from '../../.xcli/plugins/xiaohongshu/index.ts';
+import plugin from '../../plugins/xiaohongshu/index.ts';
 
 const mockSite = { command: vi.fn(), login: vi.fn(), logout: vi.fn() };
 const mockXCLI = { createSite: vi.fn(() => mockSite) };

@@ -2,7 +2,7 @@
  * github-trending plugin tests (P2-1): repos scrape trending markup via fetch text.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import githubTrending from '../../.xcli/plugins/github-trending/index.js';
+import githubTrending from '../../plugins/github-trending/index.js';
 
 type Site = { command: ReturnType<typeof vi.fn>; login: ReturnType<typeof vi.fn>; logout: ReturnType<typeof vi.fn> };
 type Xcli = { createSite: ReturnType<typeof vi.fn> };

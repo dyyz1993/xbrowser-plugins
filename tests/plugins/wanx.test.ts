@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import plugin from '../../.xcli/plugins/wanx/index.ts';
-import type { Page } from '../../.xcli/plugins/types.ts';
+import plugin from '../../plugins/wanx/index.ts';
+import type { Page } from '../../plugins/types.ts';
 
 const mockSite = { command: vi.fn(), login: vi.fn(), logout: vi.fn() };
 const mockXCLI = { createSite: vi.fn(() => mockSite) };

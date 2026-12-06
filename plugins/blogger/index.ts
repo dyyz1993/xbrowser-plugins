@@ -1,10 +1,10 @@
 import { z } from 'zod/v4';
 import type { XCLIAPI } from '@dyyz1993/xcli-core';
 import { ok, fail } from '@dyyz1993/xcli-core';
-import { bloggerPublisher } from '../shared/publishing/sites/blogger.js';
-import { registerPublishingCommands } from '../shared/publishing/commands.js';
-import { checkLoggedIn } from '../shared/publishing/login-probe.js';
-import { loginWithHandoff } from '../shared/login-handoff.js';
+import { bloggerPublisher } from '@xbrowser/plugin-kit/publishing/sites/blogger';
+import { registerPublishingCommands } from '@xbrowser/plugin-kit/publishing/commands';
+import { checkLoggedIn } from '@xbrowser/plugin-kit/publishing/login-probe';
+import { loginWithHandoff } from '@xbrowser/plugin-kit/login-handoff';
 
 export default function (xcli: XCLIAPI): void {
   const site = xcli.createSite({

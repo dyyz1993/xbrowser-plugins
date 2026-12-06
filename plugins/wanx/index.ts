@@ -4,9 +4,9 @@ import { z } from 'zod/v4';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as crypto from 'crypto';
-import { createMediaTask, mediaTaskResultSchema } from '../shared/media-contract.js';
-import { checkLoggedIn } from '../shared/publishing/login-probe.js';
-import { sessionTips } from '../shared/page-context.js';
+import { createMediaTask, mediaTaskResultSchema } from '@xbrowser/plugin-kit/media-contract';
+import { checkLoggedIn } from '@xbrowser/plugin-kit/publishing/login-probe';
+import { sessionTips } from '@xbrowser/plugin-kit/page-context';
 
 type Page = import('../types').Page;
 

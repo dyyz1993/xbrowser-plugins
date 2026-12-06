@@ -3,8 +3,9 @@
     "slug": "deepseek",
     "url": "https://marketplace.xbrowser.dev"
   },
-    "author": "dyyz1993",
+  "author": "dyyz1993",
   "dependencies": {
+    "@xbrowser/plugin-kit": "^0.1.0",
     "zod": "^3.24.0"
   },
   "license": "MIT",
@@ -21,7 +22,7 @@
   "type": "module",
   "version": "3.0.1",
   "xbrowser": {
-  "author": "dyyz1993",
+    "author": "dyyz1993",
     "commands": [
       "list",
       "new",

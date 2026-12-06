@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { z } from 'zod/v4';
-import plugin from '../../.xcli/plugins/npm/index.ts';
+import plugin from '../../plugins/npm/index.ts';
 import { HumanWaitRequiredError } from '../../src/plugin/human-wait.js';
 
 // —— mock XCLIAPI（参考 devto.test.ts 的三件套）——

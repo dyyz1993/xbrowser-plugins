@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import plugin from '../../.xcli/plugins/qianwen/index.ts';
+import plugin from '../../plugins/qianwen/index.ts';
 
 const mockSite = { command: vi.fn(), login: vi.fn(), logout: vi.fn(), isLoggedIn: vi.fn(() => Promise.resolve(false)) };
 const mockXCLI = { createSite: vi.fn((_config: Record<string, unknown>) => mockSite) };

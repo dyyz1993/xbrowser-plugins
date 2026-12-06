@@ -5,6 +5,7 @@
   },
   "author": "dyyz1993",
   "dependencies": {
+    "@xbrowser/plugin-kit": "^0.1.0",
     "zod": "^3.24.0"
   },
   "description": "Product Hunt SEO 外链 - 产品发布平台 (DA 91, dofollow, 高权重)",

@@ -3,7 +3,7 @@ import type { XCLIAPI } from "@dyyz1993/xcli-core";
 import { ok, fail } from "@dyyz1993/xcli-core";
 import { mkdir, appendFile } from "fs/promises";
 import { dirname, join } from "path";
-import type { Page } from "../types.js";
+import type { Page } from '@xbrowser/plugin-kit/types';
 import {
   textOf,
   parseJobDetailTarget,

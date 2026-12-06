@@ -3,7 +3,7 @@
  * fetch().then(r => r.json()) call sites lacked.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { fetchJson } from '../../.xcli/plugins/shared/api-fetch.js';
+import { fetchJson } from '@xbrowser/plugin-kit/api-fetch';
 
 const originalFetch = globalThis.fetch;
 

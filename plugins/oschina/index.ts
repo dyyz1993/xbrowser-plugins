@@ -1,12 +1,12 @@
 import { z } from 'zod/v4';
 import type { XCLIAPI } from '@dyyz1993/xcli-core';
 import { ok } from '@dyyz1993/xcli-core';
-import type { Page } from '../types.js';
-import { randomPause } from '../shared/humanize.js';
+import type { Page } from '@xbrowser/plugin-kit/types';
+import { randomPause } from '@xbrowser/plugin-kit/humanize';
 import { registerOschinaPublishing } from './publishing.js';
-import { LOGIN_URL_PATTERNS, checkLoggedIn } from '../shared/publishing/login-probe.js';
-import { resolvePage } from '../shared/resolve-page.js';
-import { loginWithHandoff } from '../shared/login-handoff.js';
+import { LOGIN_URL_PATTERNS, checkLoggedIn } from '@xbrowser/plugin-kit/publishing/login-probe';
+import { resolvePage } from '@xbrowser/plugin-kit/resolve-page';
+import { loginWithHandoff } from '@xbrowser/plugin-kit/login-handoff';
 
 /**
  * 开源中国（OSChina）插件。

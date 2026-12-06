@@ -1,6 +1,6 @@
 import { tipsMessages } from './plugins/_tips-helper.js';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import plugin from '../.xcli/plugins/twitter/index.ts';
+import plugin from '../plugins/twitter/index.ts';
 
 const responseHandlers: Array<(resp: any) => void> = [];
 

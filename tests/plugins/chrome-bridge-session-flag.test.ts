@@ -3,7 +3,7 @@
  * `xbrowser chrome-bridge exec --session foo` ≡ `--task foo`（任务组路由）。
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import chromeBridge from '../../.xcli/plugins/chrome-bridge/index.js';
+import chromeBridge from '../../plugins/chrome-bridge/index.js';
 
 type Site = { command: ReturnType<typeof vi.fn>; login: ReturnType<typeof vi.fn>; logout: ReturnType<typeof vi.fn> };
 type Xcli = { createSite: ReturnType<typeof vi.fn> };

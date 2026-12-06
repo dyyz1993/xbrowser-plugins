@@ -5,7 +5,7 @@
  * 置信度：medium（弹窗信号中等）。
  * 字段：menuItems(texts)、container(selector)。
  */
-import type { IntentMatcher, MatchResult, Segment, FieldValue } from '../types.js';
+import type { IntentMatcher, MatchResult, Segment, FieldValue } from '@xbrowser/plugin-kit/types';
 
 export const menuInteractMatcher: IntentMatcher = {
   intent: 'menu-interact',

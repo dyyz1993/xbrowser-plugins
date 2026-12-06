@@ -24,7 +24,7 @@ vi.mock('os', async (importOriginal) => {
 const { mockExecSync } = vi.hoisted(() => ({ mockExecSync: vi.fn() }));
 vi.mock('child_process', () => ({ execSync: mockExecSync, spawn: vi.fn() }));
 
-import plugin from '../../.xcli/plugins/login-bridge/index.ts';
+import plugin from '../../plugins/login-bridge/index.ts';
 
 const mockSite = { command: vi.fn(), login: vi.fn(), logout: vi.fn() };
 const mockXCLI = { createSite: vi.fn(() => mockSite) };
@@ -65,7 +65,7 @@ describe('login-bridge plugin', () => {
   });
 
   it('summarizes archived domains and latest timestamp', async () => {
-    vi.doMock('../../.xcli/plugins/login-bridge/index.ts', async (importOriginal) => importOriginal());
+    vi.doMock('../../plugins/login-bridge/index.ts', async (importOriginal) => importOriginal());
     const result = await handlerOf('save')({});
     expect(result.success).toBe(true);
     expect(result.data).toMatchObject({ domains: expect.any(Array), total: expect.any(Number) });

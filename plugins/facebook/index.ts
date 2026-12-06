@@ -1,7 +1,7 @@
 import { z } from 'zod/v4';
 import type { XCLIAPI } from '@dyyz1993/xcli-core';
 import { ok, fail } from '@dyyz1993/xcli-core';
-import { sessionTips } from '../shared/page-context.js';
+import { sessionTips } from '@xbrowser/plugin-kit/page-context';
 
 export default function (xcli: XCLIAPI): void {
   const facebook = xcli.createSite({

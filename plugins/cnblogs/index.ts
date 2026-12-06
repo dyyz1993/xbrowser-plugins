@@ -1,12 +1,12 @@
 import { z } from 'zod/v4';
 import type { XCLIAPI } from '@dyyz1993/xcli-core';
 import { ok } from '@dyyz1993/xcli-core';
-import type { Page } from '../types.js';
+import type { Page } from '@xbrowser/plugin-kit/types';
 
 import { registerCnblogsPublishing } from './publishing.js';
-import { checkLoggedIn } from '../shared/publishing/login-probe.js';
-import { loginWithHandoff } from '../shared/login-handoff.js';
-import { resolvePage } from '../shared/resolve-page.js';
+import { checkLoggedIn } from '@xbrowser/plugin-kit/publishing/login-probe';
+import { loginWithHandoff } from '@xbrowser/plugin-kit/login-handoff';
+import { resolvePage } from '@xbrowser/plugin-kit/resolve-page';
 
 /**
  * 博客园插件。

@@ -6,7 +6,7 @@
  *
  * 字段值原样保留（不猜测、不编造），selector 带 strategy 标注。
  */
-import type { Topic, FieldValue } from '../types.js';
+import type { Topic, FieldValue } from '@xbrowser/plugin-kit/types';
 
 /** 把单个 FieldValue 渲染成可读字符串。 */
 function renderField(v: FieldValue): string {

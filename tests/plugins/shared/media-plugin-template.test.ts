@@ -6,8 +6,8 @@ import {
   MediaTaskStore,
   mediaCommandDownloadSchema,
   mediaCommandResultSchema,
-} from '../../../.xcli/plugins/shared/media-plugin-template';
-import plugin from '../../../.xcli/plugins/gemini/index.ts';
+} from '../../../plugins/shared/media-plugin-template';
+import plugin from '../../../plugins/gemini/index.ts';
 
 describe('media plugin template', () => {
   it('exports shared schemas for command declarations', () => {

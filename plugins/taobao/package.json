@@ -5,6 +5,7 @@
   },
   "author": "dyyz1993",
   "dependencies": {
+    "@xbrowser/plugin-kit": "^0.1.0",
     "zod": "^3.24.0"
   },
   "description": "淘宝 - 商品搜索、详情、店铺、评价与优惠券采集（需登录态）",

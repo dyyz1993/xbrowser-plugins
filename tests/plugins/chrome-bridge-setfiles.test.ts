@@ -14,9 +14,9 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import WebSocket from 'ws';
 
 // @ts-expect-error -- 插件 .mjs 无类型声明（运行时消费）
-import { checkBridgeCommand } from '../../.xcli/plugins/chrome-bridge/guard.mjs';
+import { checkBridgeCommand } from '../../plugins/chrome-bridge/guard.mjs';
 
-const SERVER_PATH = fileURLToPath(new URL('../../.xcli/plugins/chrome-bridge/server.mjs', import.meta.url));
+const SERVER_PATH = fileURLToPath(new URL('../../plugins/chrome-bridge/server.mjs', import.meta.url));
 
 type CdpFrame = { id?: number; cmd?: string; args?: { method?: string; params?: Record<string, unknown>; tabId?: number } };
 let child: ReturnType<typeof spawn> | null = null;

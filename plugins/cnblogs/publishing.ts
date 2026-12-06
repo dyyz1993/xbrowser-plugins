@@ -9,7 +9,7 @@ import {
   CNB_EDITOR_URL,
   cnbPublisher,
   registerPublishingCommands,
-} from '../shared/publishing/index.js';
+} from ''@xbrowser/plugin-kit/publishing'';
 
 export function registerCnblogsPublishing(site: Parameters<typeof registerPublishingCommands>[0]): void {
   registerPublishingCommands(site, {

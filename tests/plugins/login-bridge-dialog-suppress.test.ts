@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { runInNewContext } from 'node:vm';
 import { readFile } from 'node:fs/promises';
 // @ts-expect-error -- 插件 .cjs 无类型声明（运行时消费）
-import StealthCommon from '../../.xcli/plugins/login-bridge/extension/stealth-common.cjs';
+import StealthCommon from '../../plugins/login-bridge/extension/stealth-common.cjs';
 
 const SUPPRESSION_SOURCE: string = (StealthCommon as unknown as { DIALOG_SUPPRESSION_SOURCE: string }).DIALOG_SUPPRESSION_SOURCE;
 
@@ -88,7 +88,7 @@ function createDebuggerMock() {
 async function loadBackgroundWithTaskOpen() {
   const dbg = createDebuggerMock();
   const source = await readFile(
-    new URL('../../.xcli/plugins/login-bridge/extension/background.js', import.meta.url),
+    new URL('../../plugins/login-bridge/extension/background.js', import.meta.url),
     'utf8',
   );
   vi.stubGlobal('chrome', {

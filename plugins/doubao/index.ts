@@ -7,18 +7,18 @@ import {
   mediaDownloadResultSchema,
   mediaTaskResultSchema,
   type MediaTaskResult,
-} from '../shared/media-contract.js';
-import { buildMediaDownload } from '../shared/media-plugin-template.js';
-import { buildTips, uploadFileViaDataTransfer, handleChatAttachments, parsePathsCsv } from '../shared/ai-chat-base.js';
-import { pasteImagesFromClipboard, setImagesOnFileInput } from '../shared/clipboard-upload.js';
-import { extractAllHDImages } from '../shared/image-lightbox.js';
-import { clickButtonByText } from '../shared/file-upload.js';
-import { checkRefusal } from '../shared/refusal-detect.js';
-import { runMediaPreflight, mediaPreflightReportSchema, type MediaPreflightAttachmentInput } from '../shared/media-preflight.js';
-import { serializeProviderSubmit } from '../shared/media-quota-guard.js';
+} from '@xbrowser/plugin-kit/media-contract';
+import { buildMediaDownload } from '@xbrowser/plugin-kit/media-plugin-template';
+import { buildTips, uploadFileViaDataTransfer, handleChatAttachments, parsePathsCsv } from '@xbrowser/plugin-kit/ai-chat-base';
+import { pasteImagesFromClipboard, setImagesOnFileInput } from '@xbrowser/plugin-kit/clipboard-upload';
+import { extractAllHDImages } from '@xbrowser/plugin-kit/image-lightbox';
+import { clickButtonByText } from '@xbrowser/plugin-kit/file-upload';
+import { checkRefusal } from '@xbrowser/plugin-kit/refusal-detect';
+import { runMediaPreflight, mediaPreflightReportSchema, type MediaPreflightAttachmentInput } from '@xbrowser/plugin-kit/media-preflight';
+import { serializeProviderSubmit } from '@xbrowser/plugin-kit/media-quota-guard';
 import path from 'path';
 import fs from 'fs';
-import type { PluginPage, PluginElementHandle, PluginRoute } from '../types.js';
+import type { PluginPage, PluginElementHandle, PluginRoute } from '@xbrowser/plugin-kit/types';
 
 type Page = import('../types').Page;
 

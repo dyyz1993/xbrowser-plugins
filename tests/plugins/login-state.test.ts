@@ -3,7 +3,7 @@ import { createCipheriv, createHash, pbkdf2Sync } from 'node:crypto';
 import { readFileSync, mkdtempSync, symlinkSync, unlinkSync, writeFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import plugin from '../../.xcli/plugins/login-state/index.ts';
+import plugin from '../../plugins/login-state/index.ts';
 import {
   convertExpires,
   convertSameSite,
@@ -19,7 +19,7 @@ import {
   writeStateAtomic,
   type CookieRow,
   type PlaywrightCookie,
-} from '../../.xcli/plugins/login-state/helpers.ts';
+} from '../../plugins/login-state/helpers.ts';
 
 // ─── 合成加密向量：Keychain 密码 'keychain-pw' 派生的 key ───
 const KEY = deriveAesKey('keychain-pw');

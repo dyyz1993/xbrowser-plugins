@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { recognizeIntent, registerMatcher, _resetMatchersForTest } from '../../.xcli/plugins/summarize/matchers/index.js';
-import type { Segment, IntentMatcher, MatchResult } from '../../.xcli/plugins/summarize/types.js';
+import { recognizeIntent, registerMatcher, _resetMatchersForTest } from '../../plugins/summarize/matchers/index.js';
+import type { Segment, IntentMatcher, MatchResult } from '../../plugins/summarize/types.js';
 
 const mkSeg = (over: Partial<Segment>): Segment => ({
   id: 's1',

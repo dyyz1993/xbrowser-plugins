@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { preprocess } from '../../.xcli/plugins/summarize/pipeline/preprocess.js';
+import { preprocess } from '../../plugins/summarize/pipeline/preprocess.js';
 import type { UserAction } from '../../src/recorder/recording-types.js';
 
 /** 造一个最小可用的 UserAction，用 over 覆盖关键字段。 */

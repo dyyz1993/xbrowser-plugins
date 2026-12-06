@@ -28,7 +28,7 @@ vi.mock('../src/cdp-driver/index.js', () => {
   };
 });
 
-import douyinPlugin from '../.xcli/plugins/douyin/index.js';
+import douyinPlugin from '../plugins/douyin/index.js';
 import type { XCLIAPI } from '@dyyz1993/xcli-core';
 // @ts-expect-error -- _mock* 由 vi.mock 工厂运行时注入导出，静态类型面不存在
 import { _mockBrowser, _mockContext, _mockPage } from '../src/cdp-driver/index.js';

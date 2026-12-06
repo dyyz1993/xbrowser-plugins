@@ -12,7 +12,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
 const script = new URL(
-  "../../.xcli/plugins/login-bridge/collect-profile.sh",
+  "../../plugins/login-bridge/collect-profile.sh",
   import.meta.url,
 ).pathname;
 

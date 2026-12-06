@@ -1,13 +1,13 @@
 import { describe, it, expect, vi, beforeEach, afterEach, afterAll } from 'vitest';
-import plugin from '../../.xcli/plugins/gemini/index.ts';
+import plugin from '../../plugins/gemini/index.ts';
 import { HumanWaitRequiredError } from '../../src/plugin/human-wait.js';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { parseUsageText, usageCommandHandler } from '../../.xcli/plugins/gemini/usage.ts';
-import { musicCommandHandler, musicStatusHandler, setMusicDownloader, setMusicRuntime } from '../../.xcli/plugins/gemini/music.ts';
-import { setGenerateRuntime, uploadAttachments } from '../../.xcli/plugins/gemini/generate.ts';
-import { buildVideoDownloadSetupExpression, downloadVideo, setHistoryRuntime } from '../../.xcli/plugins/gemini/history.ts';
+import { parseUsageText, usageCommandHandler } from '../../plugins/gemini/usage.ts';
+import { musicCommandHandler, musicStatusHandler, setMusicDownloader, setMusicRuntime } from '../../plugins/gemini/music.ts';
+import { setGenerateRuntime, uploadAttachments } from '../../plugins/gemini/generate.ts';
+import { buildVideoDownloadSetupExpression, downloadVideo, setHistoryRuntime } from '../../plugins/gemini/history.ts';
 import { wholePng } from './_image-helper.js';
 
 const mockSite = { command: vi.fn(), login: vi.fn(), logout: vi.fn() };

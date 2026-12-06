@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import plugin from '../../.xcli/plugins/doubao/index.ts';
+import plugin from '../../plugins/doubao/index.ts';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

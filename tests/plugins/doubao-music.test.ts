@@ -128,7 +128,7 @@ const MUSIC_EL = createMockElement({ textContent: '音乐生成', boundingBox: (
 
 async function getMusicHandler(): Promise<(params: Record<string, unknown>, ctx: unknown) => Promise<any>> {
   vi.clearAllMocks();
-  const plugin = (await import('../../.xcli/plugins/doubao/index.ts')).default;
+  const plugin = (await import('../../plugins/doubao/index.ts')).default;
   plugin(mockXCLI as unknown as Parameters<typeof plugin>[0]);
   const call = mockSite.command.mock.calls.find((c: unknown[]) => c[0] === 'music');
   if (!call) throw new Error('music command not registered');
@@ -193,7 +193,7 @@ describe('doubao music command', () => {
     });
 
     it('should use site.login for login check', async () => {
-      const plugin = (await import('../../.xcli/plugins/doubao/index.ts')).default;
+      const plugin = (await import('../../plugins/doubao/index.ts')).default;
       plugin(mockXCLI as unknown as Parameters<typeof plugin>[0]);
       expect(mockSite.login).toHaveBeenCalled();
     });

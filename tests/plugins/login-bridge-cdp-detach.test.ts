@@ -168,7 +168,7 @@ function createChrome(errorText: string = NOT_ATTACHED): DebuggerHarness {
 // 骨架同 login-bridge-task-groups.test.ts：直接把 background.js 跑起来取 executors。
 // 源码用字符串拼接（里面有模板字面量，不能再拼进别的模板）。
 async function loadExecutors(harness: DebuggerHarness): Promise<Record<string, Executor>> {
-  const source = await readFile(new URL('../../.xcli/plugins/login-bridge/extension/background.js', import.meta.url), 'utf8');
+  const source = await readFile(new URL('../../plugins/login-bridge/extension/background.js', import.meta.url), 'utf8');
   vi.stubGlobal('chrome', harness.chrome);
   vi.stubGlobal('WebSocket', class FakeWebSocket {
     readyState = 1;

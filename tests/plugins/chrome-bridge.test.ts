@@ -8,7 +8,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import chromeBridge from '../../.xcli/plugins/chrome-bridge/index.js';
+import chromeBridge from '../../plugins/chrome-bridge/index.js';
 
 type Site = { command: ReturnType<typeof vi.fn>; login: ReturnType<typeof vi.fn>; logout: ReturnType<typeof vi.fn> };
 type Xcli = { createSite: ReturnType<typeof vi.fn> };

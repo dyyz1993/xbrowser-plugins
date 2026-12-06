@@ -2,7 +2,7 @@
  * google-scholar plugin tests (P2-1): search scrapes gs_* markup via fetch text.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import googleScholar from '../../.xcli/plugins/google-scholar/index.js';
+import googleScholar from '../../plugins/google-scholar/index.js';
 
 type Site = { command: ReturnType<typeof vi.fn>; login: ReturnType<typeof vi.fn>; logout: ReturnType<typeof vi.fn> };
 type Xcli = { createSite: ReturnType<typeof vi.fn> };

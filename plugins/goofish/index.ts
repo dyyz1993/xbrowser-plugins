@@ -26,7 +26,7 @@
 import { z } from 'zod/v4';
 import type { XCLIAPI } from '@dyyz1993/xcli-core';
 import { ok, fail } from '@dyyz1993/xcli-core';
-import type { Page } from '../types.js';
+import type { Page } from '@xbrowser/plugin-kit/types';
 
 /** 在页面上找文字匹配的可见叶子元素，返回中心坐标 */
 async function findTextCenter(page: Page, text: string): Promise<{ x: number; y: number } | null> {

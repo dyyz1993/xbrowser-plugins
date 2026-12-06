@@ -1,7 +1,7 @@
 import { z } from 'zod/v4';
 import type { XCLIAPI } from '@dyyz1993/xcli-core';
 import { ok, fail } from '@dyyz1993/xcli-core';
-import { searchImageResultSchema, baseSearchParams, buildResult, buildFail } from '../shared/image-search.js';
+import { searchImageResultSchema, baseSearchParams, buildResult, buildFail } from '@xbrowser/plugin-kit/image-search';
 
 export default function (xcli: XCLIAPI): void {
   const weibo = xcli.createSite({

@@ -3,10 +3,10 @@ import { mkdtempSync, rmSync, existsSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { runSummarize } from '../../.xcli/plugins/summarize/pipeline/run.js';
-import '../../.xcli/plugins/summarize/matchers/register-builtin.js';
-import '../../.xcli/plugins/summarize/matchers/register-more.js';
-import { _resetMatchersForTest } from '../../.xcli/plugins/summarize/matchers/index.js';
+import { runSummarize } from '../../plugins/summarize/pipeline/run.js';
+import '../../plugins/summarize/matchers/register-builtin.js';
+import '../../plugins/summarize/matchers/register-more.js';
+import { _resetMatchersForTest } from '../../plugins/summarize/matchers/index.js';
 
 const __dirname_e2e = dirname(fileURLToPath(import.meta.url));
 const FIXTURE_DIR = join(__dirname_e2e, 'fixtures');

@@ -1,7 +1,7 @@
 import { z } from 'zod/v4';
 import type { XCLIAPI } from '@dyyz1993/xcli-core';
 import { fail } from '@dyyz1993/xcli-core';
-import { searchImageResultSchema, baseSearchParams, scrollPage, buildResult } from '../shared/image-search.js';
+import { searchImageResultSchema, baseSearchParams, scrollPage, buildResult } from '@xbrowser/plugin-kit/image-search';
 
 export default function (xcli: XCLIAPI): void {
   const tumblr = xcli.createSite({

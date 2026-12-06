@@ -2,13 +2,13 @@ import { describe, expect, it, vi } from 'vitest';
 
 const { call } = vi.hoisted(() => ({ call: vi.fn() }));
 
-vi.mock('../../.xcli/plugins/shared/publishing/bridge.js', () => ({
+vi.mock('@xbrowser/plugin-kit/publishing/bridge', () => ({
   createHttpBridge: () => ({ call }),
   isBridgeAvailable: async () => true,
   sleep: async () => {},
 }));
 
-import { probeLoginViaBridge } from '../../.xcli/plugins/shared/publishing/login-probe.js';
+import { probeLoginViaBridge } from '@xbrowser/plugin-kit/publishing/login-probe';
 
 describe('probeLoginViaBridge', () => {
   it('treats oschina as logged out when the login link is rendered', async () => {

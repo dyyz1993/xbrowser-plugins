@@ -1,7 +1,7 @@
 import type { XCLIAPI, CommandContext } from '@dyyz1993/xcli-core';
 import { ok, fail } from '@dyyz1993/xcli-core';
 import { z } from 'zod/v4';
-import { buildTips, createAttachmentUploadOptions, handleChatAttachments, uploadFilesPreferClipboard } from '../shared/ai-chat-base.js';
+import { buildTips, createAttachmentUploadOptions, handleChatAttachments, uploadFilesPreferClipboard } from '@xbrowser/plugin-kit/ai-chat-base';
 
 type Page = import('../types').Page;
 

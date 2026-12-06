@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { requirePage, sessionTips } from '../../.xcli/plugins/shared/page-context.js';
+import { requirePage, sessionTips } from '@xbrowser/plugin-kit/page-context';
 
 describe('shared page-context', () => {
   it('requirePage returns the injected page', () => {

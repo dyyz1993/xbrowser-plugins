@@ -8,8 +8,8 @@ import {
   createMediaTask,
   mediaDownloadResultSchema,
   type MediaTaskResult,
-} from '../shared/media-contract.js';
-import { runMediaPreflight, mediaPreflightReportSchema } from '../shared/media-preflight.js';
+} from '@xbrowser/plugin-kit/media-contract';
+import { runMediaPreflight, mediaPreflightReportSchema } from '@xbrowser/plugin-kit/media-preflight';
 
 const DOWNLOAD_DIR = path.join(process.env.HOME || '/tmp', '.xbrowser', 'downloads');
 

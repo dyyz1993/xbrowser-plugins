@@ -4,6 +4,7 @@
   "main": "index.ts",
   "type": "module",
   "dependencies": {
+    "@xbrowser/plugin-kit": "^0.1.0",
     "zod": "^3.24.0"
   },
   "peerDependencies": {
@@ -17,6 +18,9 @@
     "description": "Confluence - 团队文档",
     "site": "https://xxx.atlassian.net/wiki",
     "requiresLogin": true,
-    "commands": ["pages", "search"]
+    "commands": [
+      "pages",
+      "search"
+    ]
   }
 }

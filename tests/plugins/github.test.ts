@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import plugin from '../../.xcli/plugins/github/index.ts';
+import plugin from '../../plugins/github/index.ts';
 
 const mockSite = {
   command: vi.fn(),

@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { z } from 'zod/v4';
 import type { XCLIAPI } from '@dyyz1993/xcli-core';
 import { ok, fail } from '@dyyz1993/xcli-core';
-import type { Page } from '../types.js';
+import type { Page } from '@xbrowser/plugin-kit/types';
 
 const PLUGIN_DIR = path.dirname(fileURLToPath(import.meta.url));
 export const CASES_DIR = path.join(PLUGIN_DIR, 'cases');

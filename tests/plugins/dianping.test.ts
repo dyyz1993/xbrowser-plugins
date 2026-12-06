@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import plugin from '../../.xcli/plugins/dianping/index.ts';
+import plugin from '../../plugins/dianping/index.ts';
 
 // —— mock XCLIAPI 三件套（参考 devto.test.ts）——
 const mockSite = { command: vi.fn(), login: vi.fn(), logout: vi.fn() };

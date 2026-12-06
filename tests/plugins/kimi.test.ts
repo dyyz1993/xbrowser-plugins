@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import plugin from '../../.xcli/plugins/kimi/index.js';
+import plugin from '../../plugins/kimi/index.js';
 
 // mock xcli：createSite 返回 mockSite，捕获 command 注册
 const mockSite = { command: vi.fn(), login: vi.fn(), logout: vi.fn() };

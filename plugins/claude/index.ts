@@ -1,7 +1,7 @@
 import type { XCLIAPI, CommandContext } from '@dyyz1993/xcli-core';
 import { ok, fail } from '@dyyz1993/xcli-core';
 import { z } from 'zod/v4';
-import { buildTips, createAttachmentUploadOptions, handleChatAttachments, uploadFilesPreferClipboard } from '../shared/ai-chat-base.js';
+import { buildTips, createAttachmentUploadOptions, handleChatAttachments, uploadFilesPreferClipboard } from '@xbrowser/plugin-kit/ai-chat-base';
 
 type Page = import('../types').Page;
 
@@ -350,7 +350,7 @@ export default function (xcli: XCLIAPI): void {
         let capturedStream = '';
         if (wantSources) {
           await page.route('**/api/**', async (route) => {
-            const resp = await (route as unknown as import('../types.js').PluginRoute).fetch();
+            const resp = await (route as unknown as import('@xbrowser/plugin-kit/types').PluginRoute).fetch();
             const body = await resp.text();
             capturedStream += body;
             await route.fulfill({ body, headers: resp.headers(), status: resp.status() });

@@ -3,7 +3,7 @@
 import { z } from 'zod/v4';
 import type { XCLIAPI } from '@dyyz1993/xcli-core';
 import { ok, fail } from '@dyyz1993/xcli-core';
-import { bridgeHttpBase } from '../shared/bridge-endpoint.js';
+import { bridgeHttpBase } from '@xbrowser/plugin-kit/bridge-endpoint';
 
 const TASK = 'liepin';
 const RESUME_CENTER = 'https://c.liepin.com/resume/edit';

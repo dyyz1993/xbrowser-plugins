@@ -9,8 +9,8 @@
  * 设计原则：去噪要彻底（噪音会干扰切分和意图识别），合并要保守（只合并
  * 完全相邻且同 selector 的，避免把不同字段的输入混在一起）。
  */
-import type { CleanAction } from '../types.js';
-import type { UserAction } from '../types.js';
+import type { CleanAction } from '@xbrowser/plugin-kit/types';
+import type { UserAction } from '@xbrowser/plugin-kit/types';
 
 /** 纯噪音 action 类型：对意图识别零贡献，直接丢弃。 */
 const NOISE_TYPES = new Set<UserAction['type']>([

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { registerPublishingCommands } from '../../.xcli/plugins/shared/publishing/commands.js';
-import type { SitePublisher } from '../../.xcli/plugins/shared/publishing/channel.js';
+import { registerPublishingCommands } from '@xbrowser/plugin-kit/publishing/commands';
+import type { SitePublisher } from '@xbrowser/plugin-kit/publishing/channel';
 
 /**
  * 发布层把「现在在做什么」写进 bridge 任务组标题：

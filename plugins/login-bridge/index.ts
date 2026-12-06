@@ -7,7 +7,7 @@ import { homedir } from 'os';
 import { join } from 'path';
 import { pathToFileURL } from 'url';
 import { createRequire } from 'module';
-import { bridgeHttpBase } from '../shared/bridge-endpoint.js';
+import { bridgeHttpBase } from '@xbrowser/plugin-kit/bridge-endpoint';
 const __req = createRequire(import.meta.url);
 
 /**

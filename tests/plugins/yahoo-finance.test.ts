@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import yahooFinance from '../../.xcli/plugins/yahoo-finance/index.js';
+import yahooFinance from '../../plugins/yahoo-finance/index.js';
 
 const mockSite = { command: vi.fn(), login: vi.fn(), logout: vi.fn() };
 const mockXcli = { createSite: vi.fn(() => mockSite) };

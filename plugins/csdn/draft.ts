@@ -12,7 +12,7 @@ import { ok, fail } from '@dyyz1993/xcli-core';
 import type { CommandContext } from '@dyyz1993/xcli-core';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { bridgeHttpPort } from '../shared/bridge-endpoint.js';
+import { bridgeHttpPort } from '@xbrowser/plugin-kit/bridge-endpoint';
 
 const execFileAsync = promisify(execFile);
 

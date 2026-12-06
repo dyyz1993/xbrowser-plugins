@@ -22,7 +22,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Topic, FlowFile, FlowFrontmatter, ChangeEntry } from '../types.js';
+import type { Topic, FlowFile, FlowFrontmatter, ChangeEntry } from '@xbrowser/plugin-kit/types';
 
 /** 今日日期 YYYY-MM-DD。 */
 export function today(): string {

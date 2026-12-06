@@ -7,7 +7,7 @@
  * 置信度：medium（信号中等，搜索框也可能用于他途）。
  * 字段：query(value)、searchBox(selector)。
  */
-import type { IntentMatcher, MatchResult, Segment, FieldValue } from '../types.js';
+import type { IntentMatcher, MatchResult, Segment, FieldValue } from '@xbrowser/plugin-kit/types';
 
 const SEARCH_HINTS = ['搜索', 'search'];
 

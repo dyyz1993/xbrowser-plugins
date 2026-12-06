@@ -11,7 +11,7 @@ import { registerBridgeCommands } from './bridge.js';
 import { registerGenerateCommands } from './generate.js';
 import { registerHistoryCommands } from './history.js';
 import { registerMusicCommands } from './music.js';
-import { loginWithHandoff } from '../shared/login-handoff.js';
+import { loginWithHandoff } from '@xbrowser/plugin-kit/login-handoff';
 
 const GEMINI_URL = 'https://gemini.google.com';
 type Page = import('../types').Page;

@@ -5,6 +5,7 @@
   },
   "author": "dyyz1993",
   "dependencies": {
+    "@xbrowser/plugin-kit": "^0.1.0",
     "zod": "^3.24.0"
   },
   "description": "AI search across 14 AI engines with structured results",

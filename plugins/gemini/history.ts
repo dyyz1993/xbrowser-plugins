@@ -5,7 +5,7 @@ import * as path from 'node:path';
 import { bridgeExec, cdp, ev, sleep } from './bridge.js';
 import {
   mediaDownloadResultSchema,
-} from '../shared/media-contract.js';
+} from '@xbrowser/plugin-kit/media-contract';
 
 const DOWNLOAD_DIR = path.join(process.env.HOME || '/tmp', '.xbrowser', 'downloads');
 

@@ -5,6 +5,7 @@
   "type": "module",
   "main": "index.ts",
   "dependencies": {
+    "@xbrowser/plugin-kit": "^0.1.0",
     "zod": "^3.24.0"
   },
   "peerDependencies": {
@@ -16,10 +17,31 @@
     "slug": "gemini",
     "version": "1.2.1",
     "author": "dyyz1993",
-    "tags": ["ai", "gemini", "google"],
-    "commands": ["list", "chat", "new", "open", "image", "model", "music", "music-status"],
-    "sites": ["gemini"],
+    "tags": [
+      "ai",
+      "gemini",
+      "google"
+    ],
+    "commands": [
+      "list",
+      "chat",
+      "new",
+      "open",
+      "image",
+      "model",
+      "music",
+      "music-status"
+    ],
+    "sites": [
+      "gemini"
+    ],
     "site": "https://gemini.google.com"
   },
-  "keywords": ["xbrowser", "xbrowser-plugin", "gemini", "google", "ai"]
+  "keywords": [
+    "xbrowser",
+    "xbrowser-plugin",
+    "gemini",
+    "google",
+    "ai"
+  ]
 }

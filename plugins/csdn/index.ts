@@ -1,12 +1,12 @@
 import { z } from 'zod/v4';
 import type { XCLIAPI, CommandContext } from '@dyyz1993/xcli-core';
 import { ok, fail } from '@dyyz1993/xcli-core';
-import type { Page } from '../types.js';
+import type { Page } from '@xbrowser/plugin-kit/types';
 
-import { randomPause, humanClick, humanBrowse, humanFill } from '../shared/humanize.js';
+import { randomPause, humanClick, humanBrowse, humanFill } from '@xbrowser/plugin-kit/humanize';
 import { registerCsdnDraft } from './draft.js';
-import { checkLoggedIn } from '../shared/publishing/login-probe.js';
-import { loginWithHandoff } from '../shared/login-handoff.js';
+import { checkLoggedIn } from '@xbrowser/plugin-kit/publishing/login-probe';
+import { loginWithHandoff } from '@xbrowser/plugin-kit/login-handoff';
 
 
 function resolvePage(ctx: CommandContext): { page: Page; tips: string[] } {

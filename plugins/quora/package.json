@@ -5,6 +5,7 @@
   },
   "author": "dyyz1993",
   "dependencies": {
+    "@xbrowser/plugin-kit": "^0.1.0",
     "zod": "^3.24.0"
   },
   "description": "Quora SEO 外链 - 问答平台 (DA 92, nofollow, 136M 月流量)",

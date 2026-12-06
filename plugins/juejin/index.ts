@@ -1,10 +1,10 @@
 import { z } from 'zod/v4';
 import type { XCLIAPI } from '@dyyz1993/xcli-core';
 import { ok, fail } from '@dyyz1993/xcli-core';
-import type { Page, Locator } from '../types.js';
+import type { Page, Locator } from '@xbrowser/plugin-kit/types';
 
-import { randomPause, humanClick, humanBrowse, humanFill } from '../shared/humanize.js';
-import { loginWithHandoff } from '../shared/login-handoff.js';
+import { randomPause, humanClick, humanBrowse, humanFill } from '@xbrowser/plugin-kit/humanize';
+import { loginWithHandoff } from '@xbrowser/plugin-kit/login-handoff';
 
 
 function buildCdpTips(ctx: Record<string, unknown>): string[] {

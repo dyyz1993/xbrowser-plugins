@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
-import { checkWindowReady, openTaskTab } from '../../.xcli/plugins/shared/publishing/bridge.js';
-import type { BridgeTransport } from '../../.xcli/plugins/shared/publishing/bridge.js';
+import { checkWindowReady, openTaskTab } from '@xbrowser/plugin-kit/publishing/bridge';
+import type { BridgeTransport } from '@xbrowser/plugin-kit/publishing/bridge';
 
 /**
  * chrome-bridge 窗口/生命周期守卫（ERR-20261025-001）。

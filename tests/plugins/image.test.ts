@@ -11,7 +11,7 @@ vi.mock('../../src/cdp-driver/index.js', () => ({
   })),
 }));
 
-import plugin from '../../.xcli/plugins/image/index.ts';
+import plugin from '../../plugins/image/index.ts';
 
 const mockSite = { command: vi.fn(), login: vi.fn(), logout: vi.fn() };
 const mockXCLI = { createSite: vi.fn(() => mockSite) };

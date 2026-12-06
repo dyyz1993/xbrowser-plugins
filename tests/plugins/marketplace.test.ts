@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import plugin from '../../.xcli/plugins/marketplace/index.ts';
+import plugin from '../../plugins/marketplace/index.ts';
 
 type Site = {
   command: ReturnType<typeof vi.fn>;

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import githubTrending from '../../.xcli/plugins/github-trending/index.js';
-import googleScholar from '../../.xcli/plugins/google-scholar/index.js';
+import githubTrending from '../../plugins/github-trending/index.js';
+import googleScholar from '../../plugins/google-scholar/index.js';
 
 function makeMock() {
   const mockSite = { command: vi.fn(), login: vi.fn(), logout: vi.fn() };

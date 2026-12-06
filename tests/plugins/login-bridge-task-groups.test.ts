@@ -101,7 +101,7 @@ class FakeWebSocket {
 type BridgeSocket = { sent: string[]; onmessage: ((event: { data: string }) => Promise<void>) | null };
 
 async function loadBridge(chrome: ChromeLike): Promise<{ executors: Record<string, Executor>; socket: BridgeSocket }> {
-  const source = await readFile(new URL('../../.xcli/plugins/login-bridge/extension/background.js', import.meta.url), 'utf8');
+  const source = await readFile(new URL('../../plugins/login-bridge/extension/background.js', import.meta.url), 'utf8');
   vi.stubGlobal('chrome', chrome);
   FakeWebSocket.instances = [];
   vi.stubGlobal('WebSocket', FakeWebSocket);

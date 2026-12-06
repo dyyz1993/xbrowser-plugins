@@ -4,7 +4,7 @@ import {
   isUnsafeNumericId,
   pickIdFromSources,
   readRawId,
-} from '../../.xcli/plugins/shared/publishing/id-utils.ts';
+} from '@xbrowser/plugin-kit/publishing/id-utils';
 
 describe('id-utils', () => {
   describe('isUnsafeNumericId', () => {

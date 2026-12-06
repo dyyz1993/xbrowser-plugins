@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import hf from '../../.xcli/plugins/hf/index.js';
+import hf from '../../plugins/hf/index.js';
 
 const mockSite = { command: vi.fn(), login: vi.fn(), logout: vi.fn() };
 const mockXcli = { createSite: vi.fn(() => mockSite) };

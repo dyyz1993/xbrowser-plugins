@@ -5,6 +5,7 @@
   },
   "author": "dyyz1993",
   "dependencies": {
+    "@xbrowser/plugin-kit": "^0.1.0",
     "zod": "^3.24.0"
   },
   "description": "Dev.to SEO 外链 - 开发者社区 (DA 51, UGC/nofollow, 高流量)",

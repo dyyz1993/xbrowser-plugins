@@ -1,8 +1,8 @@
 import { z } from 'zod/v4';
 import type { XCLIAPI, CommandContext } from '@dyyz1993/xcli-core';
 import { ok, fail } from '@dyyz1993/xcli-core';
-import type { Page } from '../types.js';
-import { fetchJson } from '../shared/api-fetch.js';
+import type { Page } from '@xbrowser/plugin-kit/types';
+import { fetchJson } from '@xbrowser/plugin-kit/api-fetch';
 
 /** npm registry JSON 响应的宽松类型（动态 JSON，字段可能缺失） */
 type NpmJson = Record<string, unknown> & {

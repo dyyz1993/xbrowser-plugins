@@ -2,9 +2,9 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { reindex, assessAlign, diffTopicVsFlow } from '../../.xcli/plugins/summarize/pipeline/reindex.js';
-import { writeFlow, readFlow, initKb } from '../../.xcli/plugins/summarize/kb/store.js';
-import type { Topic, ChangeEntry } from '../../.xcli/plugins/summarize/types.js';
+import { reindex, assessAlign, diffTopicVsFlow } from '../../plugins/summarize/pipeline/reindex.js';
+import { writeFlow, readFlow, initKb } from '../../plugins/summarize/kb/store.js';
+import type { Topic, ChangeEntry } from '../../plugins/summarize/types.js';
 
 const today = new Date().toISOString().slice(0, 10);
 const mkTopic = (over: Partial<Topic> = {}): Topic => ({

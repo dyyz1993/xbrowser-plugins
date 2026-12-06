@@ -1,8 +1,8 @@
 import { z } from 'zod/v4';
 import type { XCLIAPI } from '@dyyz1993/xcli-core';
 import { ok, fail } from '@dyyz1993/xcli-core';
-import type { JsonObject } from '../shared/json-types.js';
-import { fetchJson } from '../shared/api-fetch.js';
+import type { JsonObject } from '@xbrowser/plugin-kit/json-types';
+import { fetchJson } from '@xbrowser/plugin-kit/api-fetch';
 
 
 const searchResult = z.array(z.object({

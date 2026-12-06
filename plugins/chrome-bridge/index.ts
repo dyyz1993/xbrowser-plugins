@@ -12,7 +12,7 @@ import type { XCLIAPI } from '@dyyz1993/xcli-core';
 import { ok, fail } from '@dyyz1993/xcli-core';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { bridgeHttpBase, bridgeHttpPort } from '../shared/bridge-endpoint.js';
+import { bridgeHttpBase, bridgeHttpPort } from '@xbrowser/plugin-kit/bridge-endpoint';
 
 // 端点来自所有 bridge 相关代码共用的 bridge-endpoint（XBROWSER_BRIDGE_HTTP 开关）。
 // WS 端口 = HTTP 端口 - 1，与 server.mjs 的约定一致。

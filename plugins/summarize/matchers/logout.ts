@@ -5,7 +5,7 @@
  * 置信度：high（文案信号强）。
  * 字段：trigger(selector)。
  */
-import type { IntentMatcher, MatchResult, Segment, FieldValue } from '../types.js';
+import type { IntentMatcher, MatchResult, Segment, FieldValue } from '@xbrowser/plugin-kit/types';
 
 const LOGOUT_PATTERNS = ['退出', '登出', 'logout', 'sign out', 'signout'];
 

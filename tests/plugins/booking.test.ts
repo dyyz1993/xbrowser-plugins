@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import plugin from '../../.xcli/plugins/booking/index.js';
+import plugin from '../../plugins/booking/index.js';
 
 
 const mockSite = { command: vi.fn(), login: vi.fn(), logout: vi.fn() };

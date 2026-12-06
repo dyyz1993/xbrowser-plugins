@@ -11,14 +11,14 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import type { UserAction, CheckpointEntry } from '../types.js';
+import type { UserAction, CheckpointEntry } from '@xbrowser/plugin-kit/types';
 import { preprocess } from './preprocess.js';
 import { segment } from './segment.js';
 import { aggregateTopics } from './topic.js';
 import { renderTopic } from '../render/flow-renderer.js';
 import { writeFlow, listFlows, initKb } from '../kb/store.js';
 import { writeIndexOutline } from '../render/index-outline.js';
-import type { ChangeEntry } from '../types.js';
+import type { ChangeEntry } from '@xbrowser/plugin-kit/types';
 // 匹配器自注册在插件入口 index.ts 完成（import 该模块即副作用注册）
 
 /** 默认知识库根目录。 */

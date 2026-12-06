@@ -1,6 +1,6 @@
-import type { Page } from '../../.xcli/plugins/types.js';
+import type { Page } from '../../plugins/types.js';
 import { describe, expect, it, vi } from 'vitest';
-import { loginWithHandoff } from '../../.xcli/plugins/shared/login-handoff.js';
+import { loginWithHandoff } from '@xbrowser/plugin-kit/login-handoff';
 import { HumanWaitRequiredError } from '../../src/plugin/human-wait.js';
 
 function makePage(url: string): { page: Page; goto: ReturnType<typeof vi.fn> } {

@@ -3,8 +3,8 @@ import {
   escapeHtml,
   markdownToHtml,
   insertImageAfter,
-} from '../../.xcli/plugins/shared/publishing/md-to-html.js';
-import { deriveSummary } from '../../.xcli/plugins/shared/publishing/sites/51cto.js';
+} from '@xbrowser/plugin-kit/publishing/md-to-html';
+import { deriveSummary } from '../../plugins/shared/publishing/sites/51cto.js';
 
 describe('publishing/md-to-html', () => {
   describe('转义顺序（ERR-20261022-010 回归）', () => {

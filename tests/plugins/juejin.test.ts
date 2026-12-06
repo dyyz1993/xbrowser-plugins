@@ -1,11 +1,11 @@
 import { tipsMessages } from './_tips-helper.js';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import * as cheerio from 'cheerio';
-import plugin from '../../.xcli/plugins/juejin/index.ts';
+import plugin from '../../plugins/juejin/index.ts';
 import { HumanWaitRequiredError } from '../../src/plugin/human-wait.js';
 import { checkPluginLoginRequired } from '../../src/plugin/login-guard.js';
 
-import { __setHumanizeSleeperForTests } from '../../.xcli/plugins/shared/humanize.js';
+import { __setHumanizeSleeperForTests } from '@xbrowser/plugin-kit/humanize';
 
 // P1-4: instant sleeper so humanized pacing doesn't burn wall-clock in unit tests.
 beforeEach(() => { __setHumanizeSleeperForTests(async () => {}); });
@@ -1064,7 +1064,7 @@ describe('juejin isLogin (the login guard reads what the page renders)', () => {
   });
 });
 
-import { randomPause } from '../../.xcli/plugins/shared/humanize.js';
+import { randomPause } from '@xbrowser/plugin-kit/humanize';
 
 describe('humanize production default (P1-4 guard)', () => {
   it('default sleeper performs a real timed delay', async () => {

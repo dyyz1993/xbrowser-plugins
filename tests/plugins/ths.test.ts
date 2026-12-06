@@ -2,7 +2,7 @@
  * ths plugin tests (P2-1 batch 3): hot-rank scrape via page.evaluate.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import ths from '../../.xcli/plugins/ths/index.js';
+import ths from '../../plugins/ths/index.js';
 
 type Site = { command: ReturnType<typeof vi.fn>; login: ReturnType<typeof vi.fn>; logout: ReturnType<typeof vi.fn> };
 type Xcli = { createSite: ReturnType<typeof vi.fn> };

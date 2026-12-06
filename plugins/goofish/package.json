@@ -4,6 +4,7 @@
   "main": "index.ts",
   "type": "module",
   "dependencies": {
+    "@xbrowser/plugin-kit": "^0.1.0",
     "zod": "^3.24.0"
   },
   "peerDependencies": {
@@ -17,6 +18,10 @@
     "description": "闲鱼（goofish.com）搜索与下单自动化",
     "site": "https://www.goofish.com",
     "requiresLogin": true,
-    "commands": ["search", "detail", "order"]
+    "commands": [
+      "search",
+      "detail",
+      "order"
+    ]
   }
 }

@@ -5,7 +5,7 @@
  * 置信度：high（password 信号独特性高）。
  * 字段：username（password 之前最近的 text input，值脱敏）、passwordInput(selector)、submitBtn(selector)。
  */
-import type { IntentMatcher, MatchResult, Segment, FieldValue } from '../types.js';
+import type { IntentMatcher, MatchResult, Segment, FieldValue } from '@xbrowser/plugin-kit/types';
 
 export const loginMatcher: IntentMatcher = {
   intent: 'login',

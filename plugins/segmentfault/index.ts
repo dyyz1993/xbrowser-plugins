@@ -1,11 +1,11 @@
 import { z } from 'zod/v4';
 import type { XCLIAPI } from '@dyyz1993/xcli-core';
 import { ok, fail } from '@dyyz1993/xcli-core';
-import type { Page } from '../types.js';
+import type { Page } from '@xbrowser/plugin-kit/types';
 
-import { randomPause, humanFill } from '../shared/humanize.js';
-import { loginWithHandoff } from '../shared/login-handoff.js';
-import { resolvePage } from '../shared/resolve-page.js';
+import { randomPause, humanFill } from '@xbrowser/plugin-kit/humanize';
+import { loginWithHandoff } from '@xbrowser/plugin-kit/login-handoff';
+import { resolvePage } from '@xbrowser/plugin-kit/resolve-page';
 
 export default function (xcli: XCLIAPI): void {
   const site = xcli.createSite({

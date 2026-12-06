@@ -13,7 +13,7 @@ import {
   normalizeMediaStatus,
   normalizeMediaUrlKind,
   setMediaRuntimeForTests,
-} from '../../../.xcli/plugins/shared/media-contract';
+} from '../../../plugins/shared/media-contract';
 
 describe('unified media contract', () => {
   it('defines the shared request, task, artifact, and download envelopes', () => {
@@ -121,7 +121,7 @@ describe('unified media contract', () => {
       localPath: '/tmp/protected.mp3',
     });
 
-    const source = readFileSync('.xcli/plugins/shared/media-contract.ts', 'utf8');
+    const source = readFileSync('packages/plugin-kit/src/media-contract.ts', 'utf8');
     expect(source).toContain("credentials: 'include'");
     expect(result).toMatchObject({
       ok: true,
@@ -212,7 +212,7 @@ describe('media adapter mapping readiness', () => {
   }
 
   it('gemini music and music-status already expose normalized fields', () => {
-    const source = read('.xcli/plugins/gemini/music.ts');
+    const source = read('plugins/gemini/music.ts');
     for (const command of ['music', 'music-status']) {
       const config = commandConfig(source, command);
       expect(config).toContain('musicResultSchema');
@@ -222,7 +222,7 @@ describe('media adapter mapping readiness', () => {
   });
 
   it('suno result maps clips into adapter-compatible song fields', () => {
-    const source = read('.xcli/plugins/suno/index.ts');
+    const source = read('plugins/suno/index.ts');
     expect(source).toContain('function mapClip');
     expect(source).toContain("id: c.id as string");
     expect(source).toContain('audioUrl: extractAudioUrl(c)');
@@ -230,20 +230,20 @@ describe('media adapter mapping readiness', () => {
   });
 
   it('mureka result maps feed ids and normalized audio urls', () => {
-    const source = read('.xcli/plugins/mureka/index.ts');
+    const source = read('plugins/mureka/index.ts');
     expect(source).toContain('function mapSong');
     expect(source).toContain("id: String(item.feed_id || item.song_id || item.id || item.task_id || '')");
     expect(source).toContain('https://static-web.mureka.cn/');
   });
 
   it('udio result maps song_path into a complete audio url', () => {
-    const source = read('.xcli/plugins/udio/index.ts');
+    const source = read('plugins/udio/index.ts');
     expect(source).toContain('function mapSong');
     expect(source).toContain("https://audio.udio.com/${songPath}");
   });
 
   it('doubao music command exposes task and artifact lifecycle fields', () => {
-    const source = read('.xcli/plugins/doubao/index.ts');
+    const source = read('plugins/doubao/index.ts');
     const music = commandConfig(source, 'music');
     expect(music).toContain('taskId');
     expect(music).toContain('status');

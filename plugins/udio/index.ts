@@ -7,9 +7,9 @@ import {
   mediaDownloadResultSchema,
   mediaTaskResultSchema,
   type MediaTaskResult,
-} from '../shared/media-contract.js';
-import { buildMediaDownload } from '../shared/media-plugin-template.js';
-import { sessionTips } from '../shared/page-context.js';
+} from '@xbrowser/plugin-kit/media-contract';
+import { buildMediaDownload } from '@xbrowser/plugin-kit/media-plugin-template';
+import { sessionTips } from '@xbrowser/plugin-kit/page-context';
 
 type Page = import('../types').Page;
 type Response = import('../types').Response;

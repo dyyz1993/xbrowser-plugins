@@ -11,11 +11,11 @@ import {
   mediaDownloadResultSchema,
   mediaTaskResultSchema,
   type MediaTaskResult,
-} from '../shared/media-contract.js';
-import { runMediaPreflight, mediaPreflightReportSchema } from '../shared/media-preflight.js';
-import { serializeProviderSubmit } from '../shared/media-quota-guard.js';
-import { buildMediaTask } from '../shared/media-plugin-template.js';
-import { checkRefusal } from '../shared/refusal-detect.js';
+} from '@xbrowser/plugin-kit/media-contract';
+import { runMediaPreflight, mediaPreflightReportSchema } from '@xbrowser/plugin-kit/media-preflight';
+import { serializeProviderSubmit } from '@xbrowser/plugin-kit/media-quota-guard';
+import { buildMediaTask } from '@xbrowser/plugin-kit/media-plugin-template';
+import { checkRefusal } from '@xbrowser/plugin-kit/refusal-detect';
 
 const DOWNLOAD_DIR = path.join(process.env.HOME || '/tmp', '.xbrowser', 'downloads');
 const execFileAsync = promisify(execFile);

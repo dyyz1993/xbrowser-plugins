@@ -5,6 +5,7 @@
   },
   "author": "XBrowser Team",
   "dependencies": {
+    "@xbrowser/plugin-kit": "^0.1.0",
     "zod": "^3.24.0"
   },
   "description": "千问 (Qwen) - AI 图片生成",

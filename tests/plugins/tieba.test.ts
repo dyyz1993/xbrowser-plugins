@@ -2,7 +2,7 @@
  * tieba plugin tests (P2-1 batch 3): hot list scrape via page.evaluate.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import tieba from '../../.xcli/plugins/tieba/index.js';
+import tieba from '../../plugins/tieba/index.js';
 
 type Site = { command: ReturnType<typeof vi.fn>; login: ReturnType<typeof vi.fn>; logout: ReturnType<typeof vi.fn> };
 type Xcli = { createSite: ReturnType<typeof vi.fn> };

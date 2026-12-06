@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import sharp from 'sharp';
-import plugin from '../../.xcli/plugins/twitter/index.ts';
+import plugin from '../../plugins/twitter/index.ts';
 import { launch, type XBBrowser, type XBContext, type XBPage } from '../../src/cdp-driver/index.js';
 
 const mockSite = { command: vi.fn(), login: vi.fn(), logout: vi.fn() };

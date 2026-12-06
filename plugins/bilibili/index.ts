@@ -1,8 +1,8 @@
 import { z } from 'zod/v4';
 import type { XCLIAPI } from '@dyyz1993/xcli-core';
 import { ok, fail } from '@dyyz1993/xcli-core';
-import { searchImageResultSchema, baseSearchParams, buildResult, buildFail } from '../shared/image-search.js';
-import { sessionTips } from '../shared/page-context.js';
+import { searchImageResultSchema, baseSearchParams, buildResult, buildFail } from '@xbrowser/plugin-kit/image-search';
+import { sessionTips } from '@xbrowser/plugin-kit/page-context';
 
 export default function (xcli: XCLIAPI): void {
   const site = xcli.createSite({

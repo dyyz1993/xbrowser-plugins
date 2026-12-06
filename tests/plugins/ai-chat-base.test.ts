@@ -3,7 +3,7 @@ import {
   createAttachmentUploadOptions,
   handleChatAttachments,
   parsePathsCsv,
-} from '../../.xcli/plugins/shared/ai-chat-base.js';
+} from '@xbrowser/plugin-kit/ai-chat-base';
 
 function makePage() {
   return {

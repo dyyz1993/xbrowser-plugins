@@ -10,7 +10,7 @@
  *
  * 适用：ChatGPT/DeepSeek/豆包/通义等所有 AI 聊天站的核心场景。
  */
-import type { IntentMatcher, MatchResult, Segment, FieldValue } from '../types.js';
+import type { IntentMatcher, MatchResult, Segment, FieldValue } from '@xbrowser/plugin-kit/types';
 
 /** 判断 selector/text 是否像"发送"按钮。 */
 function looksLikeSendButton(text: string, selector: string): boolean {

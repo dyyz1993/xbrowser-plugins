@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterAll } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import plugin, { listCases, renderTemplate, renderCoverHtml, buildVars, CASES_DIR } from '../../.xcli/plugins/content/index.ts';
+import plugin, { listCases, renderTemplate, renderCoverHtml, buildVars, CASES_DIR } from '../../plugins/content/index.ts';
 
 // ── Mock XCLIAPI ──
 const mockSite = { command: vi.fn(), login: vi.fn(), logout: vi.fn() };

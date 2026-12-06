@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
-import { bloggerPublisher, BLOGGER_BODY_IFRAME } from '../../.xcli/plugins/shared/publishing/sites/blogger.js';
-import type { PageAdapter } from '../../.xcli/plugins/shared/publishing/channel.js';
+import { bloggerPublisher, BLOGGER_BODY_IFRAME } from '../../plugins/shared/publishing/sites/blogger.js';
+import type { PageAdapter } from '@xbrowser/plugin-kit/publishing/channel';
 
 /**
  * Blogger 协议的契约测试。

@@ -134,7 +134,7 @@ function createChrome() {
 
 async function loadBridge(chrome: unknown): Promise<FakeWebSocket> {
   const source = await readFile(
-    new URL('../../.xcli/plugins/login-bridge/extension/background.js', import.meta.url),
+    new URL('../../plugins/login-bridge/extension/background.js', import.meta.url),
     'utf8',
   );
   vi.stubGlobal('chrome', chrome);

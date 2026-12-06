@@ -1,5 +1,5 @@
 import type { XCLIAPI } from '@dyyz1993/xcli-core';
-import type { PageLike } from '../shared/page-types.js';
+import type { PageLike } from '@xbrowser/plugin-kit/page-types';
 import { z } from 'zod/v4';
 
 /**

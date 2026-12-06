@@ -11,7 +11,7 @@ import {
   ctoPublisher,
   deriveSummary,
   registerPublishingCommands,
-} from '../shared/publishing/index.js';
+} from ''@xbrowser/plugin-kit/publishing'';
 
 export function register51ctoPublishing(site: Parameters<typeof registerPublishingCommands>[0]): void {
   registerPublishingCommands(site, {

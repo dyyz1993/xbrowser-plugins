@@ -14,7 +14,7 @@
 import { readFile } from 'node:fs/promises';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 // @ts-expect-error -- 扩展 cjs 无类型声明（SW 共享逻辑，运行时消费）
-import StealthCommon from '../../.xcli/plugins/login-bridge/extension/stealth-common.cjs';
+import StealthCommon from '../../plugins/login-bridge/extension/stealth-common.cjs';
 
 /** WebSocket readyState 常量（数字与浏览器一致） */
 const CONNECTING = 0;
@@ -146,7 +146,7 @@ function createChrome() {
 /** 加载 background.js：顶层 `connectWS()` 已建好第一条连接 */
 async function loadBridge(): Promise<{ chrome: ReturnType<typeof createChrome>['chrome']; sockets: FakeWebSocket[] }> {
   const source = await readFile(
-    new URL('../../.xcli/plugins/login-bridge/extension/background.js', import.meta.url),
+    new URL('../../plugins/login-bridge/extension/background.js', import.meta.url),
     'utf8',
   );
   FakeWebSocket.instances = [];

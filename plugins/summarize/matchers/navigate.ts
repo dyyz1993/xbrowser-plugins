@@ -7,7 +7,7 @@
  *   永远落到 unknown）。
  * 字段：from（段起始 url）、to（段结束 url）。
  */
-import type { IntentMatcher, MatchResult, Segment, FieldValue } from '../types.js';
+import type { IntentMatcher, MatchResult, Segment, FieldValue } from '@xbrowser/plugin-kit/types';
 
 export const navigateMatcher: IntentMatcher = {
   intent: 'navigate',

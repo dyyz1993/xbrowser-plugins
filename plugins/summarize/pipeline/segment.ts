@@ -10,8 +10,8 @@
  * 强信号先于弱信号：每层只在前一层结果上进一步切。Segment.boundaries
  * 记录该段是被哪些边界切出的（汇总时用：checkpoint 边界优先独立成主题）。
  */
-import type { Segment, BoundaryType, CleanAction } from '../types.js';
-import type { UserAction, CheckpointEntry } from '../types.js';
+import type { Segment, BoundaryType, CleanAction } from '@xbrowser/plugin-kit/types';
+import type { UserAction, CheckpointEntry } from '@xbrowser/plugin-kit/types';
 
 /** 长停顿阈值（ms）。超过此值的相邻 action 间隔触发 idle 切分。 */
 const IDLE_THRESHOLD_MS = 60_000;

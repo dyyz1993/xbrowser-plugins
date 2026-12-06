@@ -1,7 +1,7 @@
 import { z } from 'zod/v4';
 import type { CommandContext, XCLIAPI } from '@dyyz1993/xcli-core';
 import { ok } from '@dyyz1993/xcli-core';
-import { loginWithHandoff } from '../shared/login-handoff.js';
+import { loginWithHandoff } from '@xbrowser/plugin-kit/login-handoff';
 
 type PublishParams = { title: string; content: string; keepAlive: boolean };
 type PublishResult = { title: string; url: string };

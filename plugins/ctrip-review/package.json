@@ -17,6 +17,7 @@
     "@dyyz1993/xcli-core": ">=1.0.0"
   },
   "dependencies": {
+    "@xbrowser/plugin-kit": "^0.1.0",
     "zod": "^3.24.0"
   },
   "xbrowser": {

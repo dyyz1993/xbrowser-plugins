@@ -1,9 +1,9 @@
 import { firstTip } from './_tips-helper.js';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import plugin from '../../.xcli/plugins/devto/index.ts';
+import plugin from '../../plugins/devto/index.ts';
 import { HumanWaitRequiredError } from '../../src/plugin/human-wait.js';
 
-import { __setHumanizeSleeperForTests } from '../../.xcli/plugins/shared/humanize.js';
+import { __setHumanizeSleeperForTests } from '@xbrowser/plugin-kit/humanize';
 
 // P1-4: instant sleeper so humanized pacing doesn't burn wall-clock in unit tests.
 beforeEach(() => { __setHumanizeSleeperForTests(async () => {}); });
@@ -310,7 +310,7 @@ describe('devto plugin', () => {
   });
 });
 
-import { randomPause } from '../../.xcli/plugins/shared/humanize.js';
+import { randomPause } from '@xbrowser/plugin-kit/humanize';
 
 describe('humanize production default (P1-4 guard)', () => {
   it('default sleeper performs a real timed delay', async () => {

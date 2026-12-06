@@ -4,8 +4,8 @@ import {
   replaceImagePaths,
   uploadViaEditorPaste,
   uploadImagesForSite,
-} from '../../.xcli/plugins/shared/publishing/image-upload.js';
-import type { PageAdapter } from '../../.xcli/plugins/shared/publishing/channel.js';
+} from '@xbrowser/plugin-kit/publishing/image-upload';
+import type { PageAdapter } from '@xbrowser/plugin-kit/publishing/channel';
 
 describe('publishing/image-upload', () => {
   describe('extractLocalImagePaths', () => {

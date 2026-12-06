@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
   resetProviderSubmitChainsForTests,
   serializeProviderSubmit,
-} from '../../.xcli/plugins/shared/media-quota-guard.js';
+} from '@xbrowser/plugin-kit/media-quota-guard';
 
 describe('serializeProviderSubmit', () => {
   beforeEach(() => resetProviderSubmitChainsForTests());

@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import plugin from '../../.xcli/plugins/doubao/index.ts';
-import pluginMureka from '../../.xcli/plugins/mureka/index.ts';
-import pluginSuno from '../../.xcli/plugins/suno/index.ts';
-import pluginUdio from '../../.xcli/plugins/udio/index.ts';
+import plugin from '../../plugins/doubao/index.ts';
+import pluginMureka from '../../plugins/mureka/index.ts';
+import pluginSuno from '../../plugins/suno/index.ts';
+import pluginUdio from '../../plugins/udio/index.ts';
 
 type Registered = {
   command: ReturnType<typeof vi.fn>;

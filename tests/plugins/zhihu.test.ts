@@ -18,7 +18,7 @@ function createMockPage(evaluateResult: unknown = {}) {
   };
 }
 
-vi.mock('../../.xcli/plugins/zhihu/index.js', () => {
+vi.mock('../../plugins/zhihu/index.js', () => {
   return {
     default: vi.fn((xcli: typeof mockXCLI) => {
       const site = xcli.createSite({
@@ -44,7 +44,7 @@ vi.mock('../../.xcli/plugins/zhihu/index.js', () => {
   };
 });
 
-import plugin from '../../.xcli/plugins/zhihu/index.js';
+import plugin from '../../plugins/zhihu/index.js';
 
 describe('zhihu plugin', () => {
   beforeEach(() => {

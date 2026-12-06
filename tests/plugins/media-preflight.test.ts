@@ -5,7 +5,7 @@ import * as path from 'node:path';
 import {
   decodeImageSize,
   runMediaPreflight,
-} from '../../.xcli/plugins/shared/media-preflight.ts';
+} from '@xbrowser/plugin-kit/media-preflight';
 
 function tempDir(): string {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'media-preflight-'));

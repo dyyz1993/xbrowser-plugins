@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import plugin from '../../.xcli/plugins/baidu/index.ts';
+import plugin from '../../plugins/baidu/index.ts';
 
 const mockSite = {
   command: vi.fn(),

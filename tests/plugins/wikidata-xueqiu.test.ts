@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import wikidata from '../../.xcli/plugins/wikidata/index.js';
-import xueqiu from '../../.xcli/plugins/xueqiu/index.js';
+import wikidata from '../../plugins/wikidata/index.js';
+import xueqiu from '../../plugins/xueqiu/index.js';
 
 function makeMock() {
   const mockSite = { command: vi.fn(), login: vi.fn(), logout: vi.fn() };

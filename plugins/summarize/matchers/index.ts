@@ -11,7 +11,7 @@
  * 这是整个方案的"确定性智能核心"：所有切分、合并、对齐都依赖这里产出的
  * intent 和 fields，可单测、可调试。
  */
-import type { Segment, IntentMatcher, MatchResult } from '../types.js';
+import type { Segment, IntentMatcher, MatchResult } from '@xbrowser/plugin-kit/types';
 
 /** 内置匹配器注册表（按优先级，index 0 最高）。 */
 const builtins: IntentMatcher[] = [];

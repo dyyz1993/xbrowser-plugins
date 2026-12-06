@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { bridgeHttpBase, bridgeHttpPort, DEFAULT_BRIDGE_HTTP } from '../../.xcli/plugins/shared/bridge-endpoint.js';
+import { bridgeHttpBase, bridgeHttpPort, DEFAULT_BRIDGE_HTTP } from '@xbrowser/plugin-kit/bridge-endpoint';
 
 /**
  * chrome-bridge 端点的唯一来源（2026-11-24）。`XBROWSER_BRIDGE_HTTP` 是测试 / 多实例

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import smzdm from '../../.xcli/plugins/smzdm/index.js';
-import tieba from '../../.xcli/plugins/tieba/index.js';
-import ths from '../../.xcli/plugins/ths/index.js';
+import smzdm from '../../plugins/smzdm/index.js';
+import tieba from '../../plugins/tieba/index.js';
+import ths from '../../plugins/ths/index.js';
 
 function makeMock() {
   const mockSite = { command: vi.fn(), login: vi.fn(), logout: vi.fn() };

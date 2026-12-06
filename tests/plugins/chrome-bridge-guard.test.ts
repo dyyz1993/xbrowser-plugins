@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 // bridge 通道守卫：guard.mjs 必须把危险命令拦在扩展之前，并返回 [CDP-Guard]+替代 提示。
 // 铁律（2026-10-22 用户定）：所有插件/通道的自动化输入必须经过守卫。
 // @ts-expect-error -- 插件 .mjs 无类型声明（运行时消费；接口在下方手工断言）
-import { checkBridgeCommand, setGuardEngineForTests, setGuardAuditSink, formatFrameworkDirectAudit } from '../../.xcli/plugins/chrome-bridge/guard.mjs';
+import { checkBridgeCommand, setGuardEngineForTests, setGuardAuditSink, formatFrameworkDirectAudit } from '../../plugins/chrome-bridge/guard.mjs';
 
 interface GuardDecision {
   action: string;

@@ -17,7 +17,7 @@ import WebSocket from 'ws';
 type BridgeFrame = { id?: number; cmd?: string; args?: { seq?: number }; hello?: boolean; ka?: number };
 type ExecReply = { ok?: boolean; data?: { echo?: unknown }; error?: string };
 
-const SERVER_PATH = fileURLToPath(new URL('../../.xcli/plugins/chrome-bridge/server.mjs', import.meta.url));
+const SERVER_PATH = fileURLToPath(new URL('../../plugins/chrome-bridge/server.mjs', import.meta.url));
 
 let child: ReturnType<typeof spawn> | null = null;
 let port = 0;

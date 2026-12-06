@@ -3,9 +3,9 @@ import { ok, fail } from '@dyyz1993/xcli-core';
 import { z } from 'zod/v4';
 import path from 'path';
 import fs from 'fs';
-import type { PluginPage, PluginElementHandle } from '../types.js';
-import { checkRefusal } from '../shared/refusal-detect.js';
-import { sessionTips } from '../shared/page-context.js';
+import type { PluginPage, PluginElementHandle } from '@xbrowser/plugin-kit/types';
+import { checkRefusal } from '@xbrowser/plugin-kit/refusal-detect';
+import { sessionTips } from '@xbrowser/plugin-kit/page-context';
 
 type Page = import('../types').Page;
 type Response = import('../types').Response;

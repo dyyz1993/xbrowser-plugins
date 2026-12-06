@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { recognizeIntent, _resetMatchersForTest } from '../../.xcli/plugins/summarize/matchers/index.js';
-import '../../.xcli/plugins/summarize/matchers/register-builtin.js';
-import '../../.xcli/plugins/summarize/matchers/register-more.js';
-import type { Segment } from '../../.xcli/plugins/summarize/types.js';
+import { recognizeIntent, _resetMatchersForTest } from '../../plugins/summarize/matchers/index.js';
+import '../../plugins/summarize/matchers/register-builtin.js';
+import '../../plugins/summarize/matchers/register-more.js';
+import type { Segment } from '../../plugins/summarize/types.js';
 import type { UserAction } from '../../src/recorder/recording-types.js';
 
 const mkSeg = (actions: Partial<UserAction>[], url = 'https://chatgpt.com/c/1'): Segment => ({

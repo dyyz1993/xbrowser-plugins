@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import plugin from '../../.xcli/plugins/ai-search/index.ts';
+import plugin from '../../plugins/ai-search/index.ts';
 
 const mockSite = {
   command: vi.fn(),

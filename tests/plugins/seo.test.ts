@@ -1,6 +1,6 @@
 import { firstTip, tipsText, tipsMessages } from './_tips-helper.js';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import plugin from '../../.xcli/plugins/seo/index.ts';
+import plugin from '../../plugins/seo/index.ts';
 import { HumanWaitRequiredError } from '../../src/plugin/human-wait.js';
 
 const mockSite = { command: vi.fn(), login: vi.fn(), logout: vi.fn() };

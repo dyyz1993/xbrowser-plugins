@@ -11,7 +11,7 @@
  * fields 跨段聚合：同 key 取最新非空值。
  * resultHint 从段末 URL 变化推断。
  */
-import type { Segment, Topic, FieldValue, MatchResult } from '../types.js';
+import type { Segment, Topic, FieldValue, MatchResult } from '@xbrowser/plugin-kit/types';
 import { recognizeIntent } from '../matchers/index.js';
 
 /** 为每个 segment 计算意图，返回带结果的增强 segment。 */

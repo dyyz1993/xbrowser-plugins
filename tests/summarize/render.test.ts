@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { renderTopic } from '../../.xcli/plugins/summarize/render/flow-renderer.js';
-import { renderTopicTemplate } from '../../.xcli/plugins/summarize/render/template.js';
-import type { Topic } from '../../.xcli/plugins/summarize/types.js';
+import { renderTopic } from '../../plugins/summarize/render/flow-renderer.js';
+import { renderTopicTemplate } from '../../plugins/summarize/render/template.js';
+import type { Topic } from '../../plugins/summarize/types.js';
 
 const mkTopic = (over: Partial<Topic> = {}): Topic => ({
   id: 'x.com-login-0',

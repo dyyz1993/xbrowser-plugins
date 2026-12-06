@@ -19,7 +19,7 @@ vi.mock('node:fs', async (importOriginal) => {
   return { ...actual, ...evidence };
 });
 
-import chromeBridge from '../../.xcli/plugins/chrome-bridge/index.js';
+import chromeBridge from '../../plugins/chrome-bridge/index.js';
 
 type Handler = (params: Record<string, unknown>) => Promise<{ success: boolean; data?: Record<string, unknown> }>;
 type Call = { url: string; cmd?: string; args?: Record<string, unknown> };
@@ -194,7 +194,7 @@ describe('chrome-bridge plugin follows XBROWSER_BRIDGE_HTTP', () => {
   it('falls back to the production bridge when the variable is unset', async () => {
     vi.stubEnv('XBROWSER_BRIDGE_HTTP', '');
     vi.resetModules();
-    const fresh = (await import('../../.xcli/plugins/chrome-bridge/index.js')).default as (xcli: unknown) => void;
+    const fresh = (await import('../../plugins/chrome-bridge/index.js')).default as (xcli: unknown) => void;
     const site = { command: vi.fn(), login: vi.fn(), logout: vi.fn() };
     fresh({ createSite: vi.fn(() => site) } as never);
     const call = site.command.mock.calls.find((c: unknown[]) => c[0] === 'status');

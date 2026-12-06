@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import WebSocket from 'ws';
 
-const SERVER_PATH = fileURLToPath(new URL('../../.xcli/plugins/chrome-bridge/server.mjs', import.meta.url));
+const SERVER_PATH = fileURLToPath(new URL('../../plugins/chrome-bridge/server.mjs', import.meta.url));
 
 type Frame = { id?: number; cmd?: string };
 type Status = { clients: Array<{ connectedAt: number; lastSeen: number; extId?: string | null; lastExecAt?: number | null }>; ext: { extId: string } | null };

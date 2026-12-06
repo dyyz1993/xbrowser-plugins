@@ -455,11 +455,11 @@ async function createBrowserContext(cdpEndpoint?: string): Promise<{ browser: im
   let context: import('../types').BrowserContext;
   if (cdpEndpoint) {
     const result = await launch({ cdpEndpoint });
-    browser = result.browser as unknown as import('../types.js').Browser;
-    context = (result.browser.contexts()[0] || await result.browser.newContext()) as unknown as import('../types.js').BrowserContext;
+    browser = result.browser as unknown as import('@xbrowser/plugin-kit/types').Browser;
+    context = (result.browser.contexts()[0] || await result.browser.newContext()) as unknown as import('@xbrowser/plugin-kit/types').BrowserContext;
   } else {
     const result = await launch({ headless: true });
-    browser = result.browser as unknown as import('../types.js').Browser;
+    browser = result.browser as unknown as import('@xbrowser/plugin-kit/types').Browser;
     context = await browser.newContext({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36', viewport: { width: 1920, height: 1080 } });
   }
   return { browser, context };
@@ -497,7 +497,7 @@ async function executeSingleEngineOnPage(page: Page, config: EngineConfig, param
   const inputFilled = await findAndFillInput(page, config, inputText);
   if (!inputFilled) throw new Error(`无法在 ${config.url} 找到输入框。请确认已登录且页面正常加载。`);
   await page.waitForTimeout(500);
-  if (config.sendMethod === 'button' && config.sendButtonSelector) { const btn = page.locator(config.sendButtonSelector).first(); if ((await btn.count()) > 0) { await btn.click(); } else { await page.keyboard.press('Enter'); } } else if (config.sendMethod === 'metaEnter') { await page.keyboard.press('Meta+Enter'); } else if (config.navigateOnSend) { await Promise.all([(page as unknown as import('../types.js').PluginPage).waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 15000 }).catch(() => {}), page.keyboard.press('Enter')]); await page.waitForTimeout(3000); } else { await page.keyboard.press('Enter'); }
+  if (config.sendMethod === 'button' && config.sendButtonSelector) { const btn = page.locator(config.sendButtonSelector).first(); if ((await btn.count()) > 0) { await btn.click(); } else { await page.keyboard.press('Enter'); } } else if (config.sendMethod === 'metaEnter') { await page.keyboard.press('Meta+Enter'); } else if (config.navigateOnSend) { await Promise.all([(page as unknown as import('@xbrowser/plugin-kit/types').PluginPage).waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 15000 }).catch(() => {}), page.keyboard.press('Enter')]); await page.waitForTimeout(3000); } else { await page.keyboard.press('Enter'); }
   const startTime = Date.now();
   let rawResponse = '';
   const timeoutMs = params.timeout ?? 60000;

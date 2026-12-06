@@ -2,8 +2,8 @@ import { z } from 'zod/v4';
 import type { XCLIAPI } from '@dyyz1993/xcli-core';
 import { ok, fail } from '@dyyz1993/xcli-core';
 
-import { randomPause, humanClick, humanBrowse, humanFill } from '../shared/humanize.js';
-import { loginWithHandoff } from '../shared/login-handoff.js';
+import { randomPause, humanClick, humanBrowse, humanFill } from '@xbrowser/plugin-kit/humanize';
+import { loginWithHandoff } from '@xbrowser/plugin-kit/login-handoff';
 
 
 export default function (xcli: XCLIAPI): void {

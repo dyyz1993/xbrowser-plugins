@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   writeFlow, readFlow, appendChange, listFlows, initKb,
-} from '../../.xcli/plugins/summarize/kb/store.js';
-import type { Topic, ChangeEntry } from '../../.xcli/plugins/summarize/types.js';
+} from '../../plugins/summarize/kb/store.js';
+import type { Topic, ChangeEntry } from '../../plugins/summarize/types.js';
 
 const mkTopic = (over: Partial<Topic> = {}): Topic => ({
   id: 'x.com-login-0',

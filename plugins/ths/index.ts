@@ -1,7 +1,7 @@
 import { z } from 'zod/v4';
 import type { XCLIAPI } from '@dyyz1993/xcli-core';
 import { ok } from '@dyyz1993/xcli-core';
-import { requirePage } from '../shared/page-context.js';
+import { requirePage } from '@xbrowser/plugin-kit/page-context';
 
 const hotRankResult = z.array(z.object({
   rank: z.string(),

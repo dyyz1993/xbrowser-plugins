@@ -12,6 +12,14 @@
     "description": "猎聘求职助手：登录态检查、投递记录、职位沟通投递、简历中心（走 chrome-bridge 用户浏览器通道，复用登录态）",
     "site": "https://www.liepin.com/",
     "requiresLogin": false,
-    "commands": ["status", "apply-list", "deliver", "resume-open"]
+    "commands": [
+      "status",
+      "apply-list",
+      "deliver",
+      "resume-open"
+    ]
+  },
+  "dependencies": {
+    "@xbrowser/plugin-kit": "^0.1.0"
   }
 }

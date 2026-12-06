@@ -4,6 +4,7 @@
   "main": "index.ts",
   "type": "module",
   "dependencies": {
+    "@xbrowser/plugin-kit": "^0.1.0",
     "zod": "^3.24.0"
   },
   "peerDependencies": {
@@ -17,6 +18,9 @@
     "description": "Jira - 项目管理",
     "site": "https://xxx.atlassian.net",
     "requiresLogin": true,
-    "commands": ["issues", "issue"]
+    "commands": [
+      "issues",
+      "issue"
+    ]
   }
 }

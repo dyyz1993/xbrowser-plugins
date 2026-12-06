@@ -7,7 +7,7 @@
 import { z } from 'zod/v4';
 import type { XCLIAPI } from '@dyyz1993/xcli-core';
 import { ok } from '@dyyz1993/xcli-core';
-import type { Page } from '../types.js';
+import type { Page } from '@xbrowser/plugin-kit/types';
 
 const BACKLINK_EMAIL = process.env.BACKLINK_EMAIL || '';
 const BACKLINK_PHONE = process.env.BACKLINK_PHONE || '';

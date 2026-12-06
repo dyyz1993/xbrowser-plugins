@@ -1,8 +1,8 @@
 import { z } from 'zod/v4';
-import { checkLoggedIn } from '../shared/publishing/login-probe.js';
+import { checkLoggedIn } from '@xbrowser/plugin-kit/publishing/login-probe';
 import type { XCLIAPI, CommandContext } from '@dyyz1993/xcli-core';
 import { ok, fail } from '@dyyz1993/xcli-core';
-import type { Page, PluginPage, PluginElementHandle, PluginRoute } from '../types.js';
+import type { Page, PluginPage, PluginElementHandle, PluginRoute } from '@xbrowser/plugin-kit/types';
 
 const ZHIDA_URL = 'https://zhida.zhihu.com';
 

@@ -6,8 +6,8 @@ import { execFile } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
 import { promisify } from 'util';
-import type { Page } from '../types.js';
-import { sessionTips } from '../shared/page-context.js';
+import type { Page } from '@xbrowser/plugin-kit/types';
+import { sessionTips } from '@xbrowser/plugin-kit/page-context';
 
 const execFileAsync = promisify(execFile);
 

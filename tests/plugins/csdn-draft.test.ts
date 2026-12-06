@@ -1,12 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 // csdn draft 命令（chrome-bridge 通道、草稿先行铁律）+ OBS 表单契约
-import plugin from '../../.xcli/plugins/csdn/index.ts';
+import plugin from '../../plugins/csdn/index.ts';
 import {
   buildObsFormFields,
   extractImageUrl,
   landscapeDecision,
   insertImages,
-} from '../../.xcli/plugins/csdn/upload-image.ts';
+} from '../../plugins/csdn/upload-image.ts';
 
 const mockSite = { command: vi.fn(), login: vi.fn(), logout: vi.fn() };
 const mockXCLI = { createSite: vi.fn(() => mockSite) };
@@ -126,7 +126,7 @@ describe('插图位置（封面在引言后、其余在二级标题后）', () =
       },
     };
     // 动态 import draft 模块（绕过默认 bridge 实例）
-    const mod = await import('../../.xcli/plugins/csdn/draft.js');
+    const mod = await import('../../plugins/csdn/draft.js');
     let captured: ((p: Record<string, unknown>, c: unknown) => Promise<Record<string, unknown>>) | null = null;
     const site = { command: (name: string, cfg: Record<string, unknown>) => {
       if (name === 'draft') captured = cfg.handler as typeof captured;
@@ -165,7 +165,7 @@ describe('插图位置（封面在引言后、其余在二级标题后）', () =
         return {};
       },
     };
-    const mod = await import('../../.xcli/plugins/csdn/draft.js');
+    const mod = await import('../../plugins/csdn/draft.js');
     let captured: ((p: Record<string, unknown>, c: unknown) => Promise<Record<string, unknown>>) | null = null;
     const site = { command: (name: string, cfg: Record<string, unknown>) => {
       if (name === 'draft') captured = cfg.handler as typeof captured;

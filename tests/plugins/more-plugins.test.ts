@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import weread from '../../.xcli/plugins/weread/index.js';
+import weread from '../../plugins/weread/index.js';
 
 function makeMock() {
   const mockSite = { command: vi.fn(), login: vi.fn(), logout: vi.fn() };

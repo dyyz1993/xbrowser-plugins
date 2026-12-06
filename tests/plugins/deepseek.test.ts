@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import plugin from '../../.xcli/plugins/deepseek/index.ts';
+import plugin from '../../plugins/deepseek/index.ts';
 
 const mockSite = {
   command: vi.fn(),

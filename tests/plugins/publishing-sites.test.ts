@@ -4,10 +4,10 @@ import {
   LocalPageAdapter,
   resolveChannel,
   releaseChannel,
-} from '../../.xcli/plugins/shared/publishing/channel.js';
-import { ctoPublisher } from '../../.xcli/plugins/shared/publishing/sites/51cto.js';
-import { cnbPublisher } from '../../.xcli/plugins/shared/publishing/sites/cnblogs.js';
-import { oscPublisher } from '../../.xcli/plugins/shared/publishing/sites/oschina.js';
+} from '@xbrowser/plugin-kit/publishing/channel';
+import { ctoPublisher } from '../../plugins/shared/publishing/sites/51cto.js';
+import { cnbPublisher } from '../../plugins/shared/publishing/sites/cnblogs.js';
+import { oscPublisher } from '../../plugins/shared/publishing/sites/oschina.js';
 
 /** 造一个可控的 PageAdapter 替身，记录所有求值表达式与点击 */
 function createAdapter(initial: Record<string, unknown> = {}) {

@@ -9,7 +9,7 @@ import plugin, {
   companyIsBlocked,
   classifyMessageIntent,
   buildSmartReply,
-} from '../../.xcli/plugins/boss/index.ts';
+} from '../../plugins/boss/index.ts';
 import {
   extractChats,
   extractCompanies,
@@ -18,7 +18,7 @@ import {
   extractResume,
   parseJobDetailTarget,
   parseResumeContact,
-} from '../../.xcli/plugins/boss/selectors.ts';
+} from '../../plugins/boss/selectors.ts';
 // @ts-expect-error -- domino is a transitive test dependency without ESM declarations.
 import domino from '@mixmark-io/domino';
 

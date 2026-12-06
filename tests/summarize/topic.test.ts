@@ -1,9 +1,9 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { aggregateTopics } from '../../.xcli/plugins/summarize/pipeline/topic.js';
-import '../../.xcli/plugins/summarize/matchers/register-builtin.js';
-import '../../.xcli/plugins/summarize/matchers/register-more.js';
-import { _resetMatchersForTest } from '../../.xcli/plugins/summarize/matchers/index.js';
-import type { Segment } from '../../.xcli/plugins/summarize/types.js';
+import { aggregateTopics } from '../../plugins/summarize/pipeline/topic.js';
+import '../../plugins/summarize/matchers/register-builtin.js';
+import '../../plugins/summarize/matchers/register-more.js';
+import { _resetMatchersForTest } from '../../plugins/summarize/matchers/index.js';
+import type { Segment } from '../../plugins/summarize/types.js';
 import type { UserAction } from '../../src/recorder/recording-types.js';
 
 const mkSeg = (id: string, actions: Partial<UserAction>[], over: Partial<Segment> = {}): Segment => ({

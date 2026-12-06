@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { segment } from '../../.xcli/plugins/summarize/pipeline/segment.js';
+import { segment } from '../../plugins/summarize/pipeline/segment.js';
 import type { UserAction } from '../../src/recorder/recording-types.js';
 import type { CheckpointEntry } from '../../src/recorder/recording-types.js';
 

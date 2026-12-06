@@ -1,7 +1,7 @@
 import { z } from 'zod/v4';
 import type { XCLIAPI, CommandContext } from '@dyyz1993/xcli-core';
 import { ok, fail } from '@dyyz1993/xcli-core';
-import type { Page, Response } from '../types.js';
+import type { Page, Response } from '@xbrowser/plugin-kit/types';
 
 interface BrowserCtx extends CommandContext {}
 

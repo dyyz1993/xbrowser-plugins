@@ -7,7 +7,7 @@
  * 置信度：high（文件选择是明确动作）。
  * 字段：files(names)、trigger(selector，上传触发按钮)。
  */
-import type { IntentMatcher, MatchResult, Segment, FieldValue } from '../types.js';
+import type { IntentMatcher, MatchResult, Segment, FieldValue } from '@xbrowser/plugin-kit/types';
 
 export const uploadMatcher: IntentMatcher = {
   intent: 'upload',

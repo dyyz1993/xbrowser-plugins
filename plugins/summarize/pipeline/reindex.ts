@@ -8,7 +8,7 @@
  *
  * MVP 只做 selector/text diff；step 增删 diff 留 TODO。
  */
-import type { Topic, FlowFile } from '../types.js';
+import type { Topic, FlowFile } from '@xbrowser/plugin-kit/types';
 import { readFlow, appendChange } from '../kb/store.js';
 
 /** 对齐可靠性。 */

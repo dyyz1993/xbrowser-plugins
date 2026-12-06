@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import plugin from '../../.xcli/plugins/producthunt/index.ts';
+import plugin from '../../plugins/producthunt/index.ts';
 import { firstTip } from './_tips-helper.js';
 import { HumanWaitRequiredError } from '../../src/plugin/human-wait.js';
 

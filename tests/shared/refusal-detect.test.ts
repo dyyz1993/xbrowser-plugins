@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { checkRefusal, detectRefusal, extractAssistantText, type TextPageEvaluator } from '../../.xcli/plugins/shared/refusal-detect.js';
+import { checkRefusal, detectRefusal, extractAssistantText, type TextPageEvaluator } from '@xbrowser/plugin-kit/refusal-detect';
 
 describe('detectRefusal', () => {
   it('detects explicit Chinese refusals and quota failures', () => {

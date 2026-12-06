@@ -2,9 +2,9 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { writeIndexOutline, renderIndex, renderOutline } from '../../.xcli/plugins/summarize/render/index-outline.js';
-import { writeFlow, initKb } from '../../.xcli/plugins/summarize/kb/store.js';
-import type { Topic, ChangeEntry } from '../../.xcli/plugins/summarize/types.js';
+import { writeIndexOutline, renderIndex, renderOutline } from '../../plugins/summarize/render/index-outline.js';
+import { writeFlow, initKb } from '../../plugins/summarize/kb/store.js';
+import type { Topic, ChangeEntry } from '../../plugins/summarize/types.js';
 
 const today = new Date().toISOString().slice(0, 10);
 const mkTopic = (intent: string): Topic => ({

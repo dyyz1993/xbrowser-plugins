@@ -11,7 +11,7 @@
  */
 import { readFile } from 'node:fs/promises';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import chromeBridge from '../../.xcli/plugins/chrome-bridge/index.js';
+import chromeBridge from '../../plugins/chrome-bridge/index.js';
 
 type Window = { id: number; type: 'normal' | 'popup'; state: string; width: number; height: number };
 type Group = { id: number; title: string; color?: string };
@@ -81,7 +81,7 @@ type ChromeLike = {
 type Executor = (args: Record<string, unknown>) => Promise<unknown>;
 
 async function loadExecutors(chrome: ChromeLike): Promise<Record<string, Executor>> {
-  const source = await readFile(new URL('../../.xcli/plugins/login-bridge/extension/background.js', import.meta.url), 'utf8');
+  const source = await readFile(new URL('../../plugins/login-bridge/extension/background.js', import.meta.url), 'utf8');
   vi.stubGlobal('chrome', chrome);
   vi.stubGlobal('WebSocket', class FakeWebSocket {
     readyState = 1;

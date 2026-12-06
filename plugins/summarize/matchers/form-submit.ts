@@ -5,7 +5,7 @@
  * 置信度：medium（表单信号中等，可能是任意填报）。
  * 字段：fields（各 input 的 label+value+selector）。
  */
-import type { IntentMatcher, MatchResult, Segment, FieldValue } from '../types.js';
+import type { IntentMatcher, MatchResult, Segment, FieldValue } from '@xbrowser/plugin-kit/types';
 
 export const formSubmitMatcher: IntentMatcher = {
   intent: 'form-submit',
