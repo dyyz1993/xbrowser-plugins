@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import plugin from '../../plugins/51cto/index.ts';
-import { HumanWaitRequiredError } from '../../src/plugin/human-wait.js';
+import { HumanWaitRequiredError } from '../helpers/human-wait.js';
 import { __setHumanizeSleeperForTests } from '@xbrowser/plugin-kit/humanize';
 
 beforeEach(() => { __setHumanizeSleeperForTests(async () => {}); });

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import plugin from '../../plugins/producthunt/index.ts';
 import { firstTip } from './_tips-helper.js';
-import { HumanWaitRequiredError } from '../../src/plugin/human-wait.js';
+import { HumanWaitRequiredError } from '../helpers/human-wait.js';
 
 const mockSite = {
   command: vi.fn(),

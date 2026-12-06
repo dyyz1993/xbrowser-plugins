@@ -13,7 +13,7 @@ import {
   OSC_EDITOR_URL,
   oscPublisher,
   registerPublishingCommands,
-} from ''@xbrowser/plugin-kit/publishing'';
+} from '@xbrowser/plugin-kit/publishing';
 
 export function registerOschinaPublishing(site: Parameters<typeof registerPublishingCommands>[0]): void {
   registerPublishingCommands(site, {

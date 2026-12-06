@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach, afterAll } from 'vitest';
 import plugin from '../../plugins/gemini/index.ts';
-import { HumanWaitRequiredError } from '../../src/plugin/human-wait.js';
+import { HumanWaitRequiredError } from '../helpers/human-wait.js';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';

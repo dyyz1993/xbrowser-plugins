@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import plugin from '../../plugins/oschina/index.ts';
-import { HumanWaitRequiredError } from '../../src/plugin/human-wait.js';
+import { HumanWaitRequiredError } from '../helpers/human-wait.js';
 import { __setHumanizeSleeperForTests } from '@xbrowser/plugin-kit/humanize';
 
 const mockSite = { command: vi.fn(), login: vi.fn(), logout: vi.fn() };

@@ -1,7 +1,7 @@
 import { firstTip } from './_tips-helper.js';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import plugin from '../../plugins/wordpress/index.ts';
-import { HumanWaitRequiredError } from '../../src/plugin/human-wait.js';
+import { HumanWaitRequiredError } from '../helpers/human-wait.js';
 
 const mockSite = { command: vi.fn(), login: vi.fn(), logout: vi.fn() };
 const mockXCLI = { createSite: vi.fn(() => mockSite) };

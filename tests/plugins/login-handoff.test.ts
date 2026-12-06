@@ -1,7 +1,7 @@
 import type { Page } from '../../plugins/types.js';
 import { describe, expect, it, vi } from 'vitest';
 import { loginWithHandoff } from '@xbrowser/plugin-kit/login-handoff';
-import { HumanWaitRequiredError } from '../../src/plugin/human-wait.js';
+import { HumanWaitRequiredError } from '../helpers/human-wait.js';
 
 function makePage(url: string): { page: Page; goto: ReturnType<typeof vi.fn> } {
   const mock = {

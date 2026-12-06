@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "paths": { "@xbrowser/plugin-kit": ["./packages/plugin-kit/src/types.ts"] }
+  },
+  "include": ["packages/**/*.ts", "plugins/**/*.ts", "tests/**/*.ts"],
+  "exclude": ["node_modules", "dist"]
+}

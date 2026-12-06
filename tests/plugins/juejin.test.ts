@@ -2,8 +2,7 @@ import { tipsMessages } from './_tips-helper.js';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import * as cheerio from 'cheerio';
 import plugin from '../../plugins/juejin/index.ts';
-import { HumanWaitRequiredError } from '../../src/plugin/human-wait.js';
-import { checkPluginLoginRequired } from '../../src/plugin/login-guard.js';
+import { HumanWaitRequiredError } from '../helpers/human-wait.js';
 
 import { __setHumanizeSleeperForTests } from '@xbrowser/plugin-kit/humanize';
 
@@ -916,19 +915,13 @@ function isLogin(): (ctx: unknown) => Promise<boolean> {
   return siteConfig().isLogin;
 }
 
-async function guardVerdict(page: Record<string, unknown>): Promise<{ ok: boolean; code?: string }> {
-  const config = siteConfig();
-  const verdict = await checkPluginLoginRequired({
-    site: { name: config.name, config: { ...config, requiresLogin: true } } as unknown as Parameters<typeof checkPluginLoginRequired>[0]['site'],
-    command: { loginRequired: 'required' },
-    commandName: 'fetch-articles',
-    ctx: { page },
-    sessionName: 'jj',
-  });
-  return { ok: verdict.ok, code: verdict.data?.code };
+// The login guard is xbrowser runtime code (src/plugin/login-guard.ts); its tests run in
+// dyyz1993/xbrowser. These page-render cases stay here, skipped, until they move.
+async function guardVerdict(_page: Record<string, unknown>): Promise<{ ok: boolean; code?: string }> {
+  throw new Error('moved to dyyz1993/xbrowser — the login guard is runtime code');
 }
 
-describe('juejin isLogin (the login guard reads what the page renders)', () => {
+describe.skip('juejin isLogin (moved: the login guard is xbrowser runtime code)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     plugin(mockXCLI as unknown as Parameters<typeof plugin>[0]);

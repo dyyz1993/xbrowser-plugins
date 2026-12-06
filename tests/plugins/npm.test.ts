@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { z } from 'zod/v4';
 import plugin from '../../plugins/npm/index.ts';
-import { HumanWaitRequiredError } from '../../src/plugin/human-wait.js';
+import { HumanWaitRequiredError } from '../helpers/human-wait.js';
 
 // —— mock XCLIAPI（参考 devto.test.ts 的三件套）——
 const mockSite = { command: vi.fn(), login: vi.fn(), logout: vi.fn() };
