@@ -20,7 +20,7 @@
     "@dyyz1993/xcli-core": ">=0.19.1"
   },
   "type": "module",
-  "version": "4.1.2",
+  "version": "4.1.3",
   "xbrowser": {
     "author": "XBrowser Team",
     "commands": [
@@ -49,6 +49,6 @@
       "twitter",
       "social-media"
     ],
-    "version": "4.1.2"
+    "version": "4.1.3"
   }
 }

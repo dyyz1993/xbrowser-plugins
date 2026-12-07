@@ -1,5 +1,11 @@
 # Changelog
 
+
+## [4.1.3] - 2026-12-07
+
+### Changed
+- 共享模块改为依赖 `@xbrowser/plugin-kit`（npm 安装），不再随包携带 `shared/`
+
 ## [4.1.2] - 2026-12-06
 
 ### Changed

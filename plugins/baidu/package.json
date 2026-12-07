@@ -25,7 +25,7 @@
     "@dyyz1993/xcli-core": ">=1.0.0"
   },
   "type": "module",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "xbrowser": {
     "author": "dyyz1993",
     "commands": [
@@ -50,6 +50,6 @@
       "baidu",
       "search-engine"
     ],
-    "version": "2.1.1"
+    "version": "2.1.2"
   }
 }
