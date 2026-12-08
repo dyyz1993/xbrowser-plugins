@@ -1,6 +1,11 @@
 # Changelog
 
 
+## [4.1.4] - 2026-12-08
+
+### Fixed
+- `twitter replies` 在桥会话（`--session <名> --bridge`）里返回 `count: 0` 的假结果：`page.on` 在桥会话里是 no-op，API 捕获永远等不到。改为按页面读取，分清「没读到详情页」「确实没有回复」两种情况；主帖的两种渲染形态都认。仓库主仓 xbrowser#563，修复 PR 本仓 #1。
+
 ## [4.1.3] - 2026-12-07
 
 ### Changed
