@@ -390,8 +390,21 @@ describe('Twitter Plugin', () => {
       expect(result.data.replies[1].id).toBe('r2');
     });
 
-    it('should return empty replies when no API data captured', async () => {
+    // 桥会话（--bridge，用户自己的 Chrome）没有事件上行，接口一条也截不到——
+    // 这时不能再返回一个肯定的「0 条」（dyyz1993/xbrowser#563）
+    it('reports "not loaded" instead of an empty list when the page never rendered the tweet', async () => {
+      const page = createMockPage(); // evaluate 返回 []：页面上没有主帖
+      const handler = commands.get('replies')!.handler;
+
+      const result = await handler({ id: '999', limit: 5 }, { page, sessionId: 's1' });
+
+      expect(result.success).toBe(false);
+      expect(result.message).toContain('没读到');
+    });
+
+    it('returns zero replies with a note when the page loaded but shows no replies', async () => {
       const page = createMockPage();
+      page.evaluate.mockResolvedValue({ focal: { id: '999', handle: 'author' }, replies: [] });
       const handler = commands.get('replies')!.handler;
 
       const result = await handler({ id: '999', limit: 5 }, { page, sessionId: 's1' });
@@ -399,6 +412,8 @@ describe('Twitter Plugin', () => {
       expect(result.data.tweetId).toBe('999');
       expect(result.data.count).toBe(0);
       expect(result.data.replies).toEqual([]);
+      expect(result.data.source).toBe('dom');
+      expect(result.data.note).toContain('没有读到回复');
     });
 
     it('should include reply count in tips', async () => {

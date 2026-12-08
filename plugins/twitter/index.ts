@@ -35,6 +35,114 @@ interface ImageUploadResult {
 
 type PageWithOptionalFront = Page & { bringToFront?: () => Promise<void> };
 
+/**
+ * 没指定浏览器通道时的提示。工具包的默认文案还在说 `--cdp 9221`——那不是哪个默认端口，
+ * 现在带着登录态跑最常用的路是桥（`--session <名> --bridge`，用户自己的 Chrome）。
+ */
+const NO_CHANNEL_HINT = '没指定浏览器通道：加 --session <名> --bridge 在你自己的 Chrome 里跑（带登录态），或 --cdp <端口> 连接已登录的浏览器';
+
+/** 接口响应里的一条推文 → 统一的一行；没有 legacy 的条目（游标、模块）返回 null */
+function tweetFromApi(result: unknown): Record<string, unknown> | null {
+  const tweet = result as Record<string, unknown> | null | undefined;
+  const legacy = tweet?.legacy as Record<string, unknown> | undefined;
+  if (!tweet || !legacy) return null;
+  const user = (tweet.core ?? tweet.user_results) as
+    | { user_results?: { result?: { legacy?: { screen_name?: string } } } }
+    | undefined;
+  const views = tweet.views as { count?: unknown } | undefined;
+  const extEntities = legacy.extended_entities as { media?: Array<Record<string, unknown>> } | undefined;
+  return {
+    id: String(tweet.rest_id ?? ''),
+    handle: user?.user_results?.result?.legacy?.screen_name ?? '',
+    text: (legacy.full_text as string) ?? '',
+    user: (legacy.user_id_str as string) ?? '',
+    createdAt: legacy.created_at,
+    likes: Number(legacy.favorite_count) || 0,
+    replies: Number(legacy.reply_count) || 0,
+    retweets: Number(legacy.retweet_count) || 0,
+    // 书签数只对作者自己的推文下发
+    bookmarks: typeof legacy.bookmark_count === 'number' ? legacy.bookmark_count : null,
+    views: views?.count !== undefined ? Number(views.count) || 0 : null,
+    lang: legacy.lang,
+    mediaUrls: (extEntities?.media ?? []).map((m) => String(m.media_url_https ?? '')),
+  };
+}
+
+/** timeline / TweetDetail 的一种 instructions 形状：entries[].content.itemContent.tweet_results.result */
+type InstructionsWithEntries = { entries?: unknown };
+
+function tweetsFromEntries(entries: unknown): Array<Record<string, unknown>> {
+  const list = entries as Array<{ content?: { itemContent?: { tweet_results?: { result?: unknown } } } }> | undefined;
+  const out: Array<Record<string, unknown>> = [];
+  for (const entry of list ?? []) {
+    const row = tweetFromApi(entry.content?.itemContent?.tweet_results?.result);
+    if (row) out.push(row);
+  }
+  return out;
+}
+
+type UserTweetsResponse = {
+  data?: { user?: { result?: { timeline_v2?: { timeline?: { instructions?: Array<InstructionsWithEntries> } } } } };
+};
+type TweetDetailResponse = { data?: { threaded_conversation_with_injections_v2?: { instructions?: Array<InstructionsWithEntries> } } };
+
+/**
+ * 页内读取。这个函数会原样发到页面上执行，不能引用模块里的任何其它东西。
+ * `thread` 为 true 时读「主帖 + 其后的回复」：之后每条自带 /<handle>/status/<id>
+ * 链接的 article 就是一条回复；找不到主帖返回 null（页面没渲染出来）。否则读时间线的前 limit 条。
+ * 主帖有两种形态（都实测过）：article 带 tabindex="-1"、时间不在链接里；或者时间带链接。
+ * 所以先按 tabindex 认，认不到再按「自身链接的 id 与地址栏一致」认。
+ * 互动数的精确值在 aria-label 里（innerText 是「40万」这样的约数）。
+ */
+export function readTweetsInPage(arg: { limit?: number; thread?: boolean }): unknown {
+  const num = (s: string | null | undefined): number | null => {
+    const m = String(s || '').replace(/,/g, '').match(/([\d.]+)\s*(万|亿|[KMB])?/i);
+    if (!m) return null;
+    const u = (m[2] || '').toLowerCase();
+    return Math.round(parseFloat(m[1]) * (u === '万' ? 1e4 : u === '亿' ? 1e8 : u === 'k' ? 1e3 : u === 'm' ? 1e6 : u === 'b' ? 1e9 : 1));
+  };
+  const stat = (a: Element, tid: string): number | null => {
+    const el = a.querySelector('[data-testid="' + tid + '"]');
+    if (!el) return null;
+    const byAria = num(el.getAttribute('aria-label'));
+    return byAria !== null ? byAria : num(el.textContent);
+  };
+  const ownHref = (a: Element): string => {
+    const timeEl = a.querySelector('time');
+    const link = timeEl && timeEl.closest('a') ? timeEl.closest('a') : null;
+    return link ? link.getAttribute('href') || '' : '';
+  };
+  const row = (a: Element) => {
+    const timeEl = a.querySelector('time');
+    const href = ownHref(a);
+    const m = href.match(/^\/([^/]+)\/status\/(\d+)/);
+    const viewA = a.querySelector('a[href$="/analytics"]');
+    const byAria = viewA ? num(viewA.getAttribute('aria-label')) : null;
+    return {
+      id: m ? m[2] : '',
+      handle: m ? m[1] : '',
+      name: ((a.querySelector('[data-testid="User-Name"]')?.textContent || '').split('\n')[0] || '').trim(),
+      text: (a.querySelector('[data-testid="tweetText"]')?.textContent || '').trim(),
+      time: timeEl ? timeEl.getAttribute('datetime') : '',
+      likes: stat(a, 'like'),
+      replies: stat(a, 'reply'),
+      retweets: stat(a, 'retweet'),
+      views: viewA ? (byAria !== null ? byAria : num(viewA.textContent)) : null,
+    };
+  };
+  const articles = Array.from(document.querySelectorAll('article[data-testid="tweet"]'));
+  if (!arg || !arg.thread) return articles.slice(0, arg?.limit ?? articles.length).map(row);
+  const canonical = location.pathname.match(/^\/([^/]+)\/status\/(\d+)/);
+  let focalIndex = articles.findIndex((a) => a.getAttribute('tabindex') === '-1');
+  if (focalIndex === -1 && canonical) focalIndex = articles.findIndex((a) => ownHref(a) === canonical[0]);
+  if (focalIndex === -1) return null;
+  const focal = row(articles[focalIndex]);
+  return {
+    focal: { ...focal, handle: focal.handle || (canonical ? canonical[1] : ''), id: focal.id || (canonical ? canonical[2] : '') },
+    replies: articles.slice(focalIndex + 1).map(row).filter((r) => r.id),
+  };
+}
+
 function recordTwitterMistake(
   command: 'post' | 'post-api' | 'reply' | 'delete',
   reason: string,
@@ -526,7 +634,7 @@ export default function (xcli: XCLIAPI): void {
   // ─── 3. timeline ───────────────────────────────
 
   site.command('timeline', {
-    description: '获取 X/Twitter 用户最新推文（API 拦截模式，含 views/bookmarks 等）',
+    description: '获取 X/Twitter 用户最新推文（优先截接口响应，截不到时按页面读取；带 views / replies 等互动数）',
     scope: 'browser',
     parameters: z.object({
       username: z.string().describe('用户名（不含 @）'),
@@ -539,10 +647,11 @@ export default function (xcli: XCLIAPI): void {
     handler: async (params, ctx) => {
       const page = ctx.page;
       if (!page) throw new Error("需要浏览器页面");
-      const tips = sessionTips(ctx as unknown as Record<string, unknown>);
+      const tips = sessionTips(ctx as unknown as Record<string, unknown>, NO_CHANNEL_HINT);
       const capturedTweets: Array<Record<string, unknown>> = [];
 
-      // 用 waitForResponse 等 UserTweets API 返回（可能在 SSR 后通过滚动触发）
+      // 接口拦截只在有事件上行的通道上生效：桥会话（用户自己的 Chrome）里 waitForResponse
+      // 会抛未支持，下面的按页面读取是那条路上的唯一来源，不能省
       const responsePromise = page.waitForResponse(
         resp => resp.url().includes('UserTweets') && resp.status() === 200,
         { timeout: 25000 }
@@ -556,63 +665,32 @@ export default function (xcli: XCLIAPI): void {
 
       const apiResp = await responsePromise;
       if (apiResp) {
-        const text = await apiResp.text();
         try {
-          const json = JSON.parse(text);
-          const instructions = (json?.data?.user?.result?.timeline_v2?.timeline?.instructions || []) as Array<Record<string, unknown>>;
-          for (const inst of instructions) {
-            const entries = (inst?.entries || []) as Array<Record<string, unknown>>;
-            for (const entry of entries) {
-              const content = entry?.content as Record<string, unknown> | undefined;
-              const itemContent = content?.itemContent as Record<string, unknown> | undefined;
-              const tweetResults = itemContent?.tweet_results as Record<string, unknown> | undefined;
-              const result = (tweetResults?.result || {}) as Record<string, unknown>;
-              if (!result?.legacy || capturedTweets.length >= params.limit) continue;
-              const legacy = result.legacy as Record<string, unknown>;
-              const extEntities = legacy.extended_entities as Record<string, unknown> | undefined;
-              const extMedia = (extEntities?.media || []) as Array<Record<string, unknown>>;
-              capturedTweets.push({
-                id: result.rest_id,
-                text: (legacy.full_text as string || ''),
-                likes: Number(legacy.favorite_count) || 0,
-                retweets: Number(legacy.retweet_count) || 0,
-                mediaUrls: extMedia.map((m: Record<string, unknown>) => (m.media_url_https as string) || ''),
-              });
-            }
+          const json = JSON.parse(await apiResp.text()) as UserTweetsResponse;
+          for (const inst of json.data?.user?.result?.timeline_v2?.timeline?.instructions ?? []) {
+            capturedTweets.push(...tweetsFromEntries(inst.entries));
           }
         } catch { /* ignore parse errors */ }
       }
 
       const tweets = capturedTweets.slice(0, params.limit);
-      await page.waitForTimeout(2000);
-
-      // API 没捕获到时 DOM 兜底
-      if (tweets.length === 0) {
-        await page.evaluate(() => window.scrollBy(0, 400));
-        await page.waitForTimeout(2000);
-        const domTweets = await page.evaluate((limit) => {
-          const items: Array<Record<string, string>> = [];
-          document.querySelectorAll('article[data-testid="tweet"]').forEach((a, i) => {
-            if (i >= limit) return;
-            items.push({
-              text: (a.querySelector('[data-testid="tweetText"]')?.textContent || '').trim(),
-              time: (a.querySelector('time')?.getAttribute('datetime') || ''),
-              likes: (a.querySelector('[data-testid="like"]')?.textContent || '').trim(),
-            });
-          });
-          return items;
-        }, params.limit) as Array<Record<string, string>>;
-        return ok({ username: params.username, count: domTweets.length, tweets: domTweets, source: 'dom(api fallback)' }, tips);
+      if (tweets.length > 0) {
+        return ok({ username: params.username, count: tweets.length, tweets, source: 'api' }, [...tips, `${params.username} 最近 ${tweets.length} 条推文（API 模式）`]);
       }
 
-      return ok({ username: params.username, count: tweets.length, tweets, source: 'api' }, [...tips, `${params.username} 最近 ${tweets.length} 条推文（API 模式）`]);
+      // 按页面读取。后台 tab 的渲染被节流：滚一下并派发 resize，列表才会重渲染
+      await page.waitForTimeout(2000);
+      await page.evaluate(() => { window.scrollBy(0, 400); window.dispatchEvent(new Event('resize')); });
+      await page.waitForTimeout(2000);
+      const domTweets = await page.evaluate(readTweetsInPage, { limit: params.limit }).catch(() => null) as Array<Record<string, unknown>> | null;
+      return ok({ username: params.username, count: (domTweets ?? []).length, tweets: domTweets ?? [], source: 'dom(api fallback)' }, tips);
     },
   });
 
   // ─── 4. replies ────────────────────────────────
 
   site.command('replies', {
-    description: '获取推文的回复（API 拦截模式）',
+    description: '获取推文的回复（优先截接口响应，截不到时按页面读取；带 handle 和浏览量）',
     scope: 'browser',
     parameters: z.object({
       id: z.string().describe('推文 ID'),
@@ -621,49 +699,95 @@ export default function (xcli: XCLIAPI): void {
     examples: [
       { cmd: 'xbrowser twitter replies --id "123456789"', description: '获取推文回复' },
     ],
-    result: z.object({ tweetId: z.string(), count: z.number(), replies: z.array(z.record(z.string(), z.any())) }).passthrough(),
+    result: z.object({
+      tweetId: z.string(),
+      count: z.number(),
+      replies: z.array(z.record(z.string(), z.any())),
+      source: z.string(),
+      note: z.string().optional(),
+    }).passthrough(),
     handler: async (params, ctx) => {
       const page = ctx.page;
       if (!page) throw new Error("需要浏览器页面");
-      const tips = sessionTips(ctx as unknown as Record<string, unknown>);
+      const tips = sessionTips(ctx as unknown as Record<string, unknown>, NO_CHANNEL_HINT);
       const captured: Array<Record<string, unknown>> = [];
+      const detailUrl = `${BASE}/i/status/${params.id}`;
 
+      // 接口拦截只在有事件上行的通道上生效：桥会话里 page.on 是无害的 no-op，
+      // 截不到是常态——所以下面必须按页面读取，不能截不到就报「0 条」
       page.on('response', async (resp) => {
         const url = resp.url();
         if (!url.includes('TweetDetail')) return;
         try {
-          const json = JSON.parse(await resp.text());
-          const entries = (json?.data?.threaded_conversation_with_injections_v2?.instructions?.[0]?.entries || []) as Array<Record<string, unknown>>;
-          for (const entry of entries) {
-            const content = (entry?.content as Record<string, unknown>) ?? {};
-            const itemContent = content.itemContent as Record<string, unknown> | undefined;
-            const tweetResults = itemContent?.tweet_results as Record<string, unknown> | undefined;
-            const result = (tweetResults?.result) as Record<string, unknown> | undefined;
-            if (!result?.legacy || captured.length >= params.limit) continue;
-            const legacy = result.legacy as Record<string, unknown>;
-            captured.push({
-              id: result.rest_id as string,
-              text: legacy.full_text as string,
-              user: (legacy.user_id_str as string),
-              createdAt: legacy.created_at as string,
-              likes: legacy.favorite_count,
-              retweets: legacy.retweet_count,
-              replies: legacy.reply_count,
-              lang: legacy.lang,
-            });
+          const json = JSON.parse(await resp.text()) as TweetDetailResponse;
+          for (const inst of json.data?.threaded_conversation_with_injections_v2?.instructions ?? []) {
+            captured.push(...tweetsFromEntries(inst.entries));
           }
         } catch (e) {
           if (process.env.DEBUG) console.warn('[twitter] response parse error:', (e as Error).message);
         }
       });
 
-      await page.goto(`${BASE}/i/status/${params.id}`, { waitUntil: 'domcontentloaded' });
-      await page.waitForTimeout(6000);
+      await page.goto(detailUrl, { waitUntil: 'domcontentloaded' });
+      await page.waitForTimeout(3000);
+      // 后台 tab 的渲染被节流：滚一下并派发 resize，回复才会渲染出来
+      await page.evaluate(() => { window.scrollBy(0, 600); window.dispatchEvent(new Event('resize')); });
+      await page.waitForTimeout(2000);
 
-      const replies = captured.slice(0, params.limit);
-      tips.push(`找到 ${replies.length} 条回复`);
+      // 响应里第一条是主帖自己，不算回复；同一条响应到达两次也只算一次
+      const seen = new Set<string>();
+      const fromApi: Array<Record<string, unknown>> = [];
+      for (const row of captured) {
+        const key = String(row.id);
+        if (key === params.id || seen.has(key)) continue;
+        seen.add(key);
+        fromApi.push(row);
+        if (fromApi.length >= params.limit) break;
+      }
+      if (fromApi.length > 0) {
+        return ok({ tweetId: params.id, count: fromApi.length, replies: fromApi, source: 'api' }, [...tips, `找到 ${fromApi.length} 条回复`]);
+      }
 
-      return ok({ tweetId: params.id, count: replies.length, replies }, tips);
+      // 详情页在后台 tab 上要好几秒才渲染出主帖：最多读三次，读到主帖为止
+      let thread: { focal: Record<string, unknown>; replies: Array<Record<string, unknown>> } | null = null;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const read = await page.evaluate(readTweetsInPage, { thread: true, limit: params.limit }).catch(() => null) as
+          | { focal: Record<string, unknown>; replies: Array<Record<string, unknown>> }
+          | null;
+        if (read && read.focal && Array.isArray(read.replies)) {
+          thread = read;
+          break;
+        }
+        await page.waitForTimeout(1500);
+      }
+      // 分清「没读到」和「没有」：主帖都没渲染出来就不能说这条推文没有回复
+      if (!thread) {
+        return fail(
+          `没读到这条推文的详情页（${detailUrl}）：页面可能还没渲染完，或当前浏览器没有登录；稍后重试`,
+          tips,
+        );
+      }
+      const replies = thread.replies.slice(0, params.limit);
+      const data = {
+        tweetId: params.id,
+        count: replies.length,
+        replies,
+        source: 'dom',
+        tweet: { handle: thread.focal.handle, views: thread.focal.views, replies: thread.focal.replies },
+      };
+      // 后台 tab 上点不了「显示更多回复」：读到的是首屏那几条，主帖标的回复数更多时说清楚
+      const shownCount = Number(thread.focal.replies);
+      const folded = Number.isFinite(shownCount) && shownCount > replies.length
+        ? `这条推文共 ${shownCount} 条回复，其余折叠在「显示更多回复」里（后台 tab 上点不开）`
+        : '';
+      const tipsWithCount = folded ? [...tips, folded] : tips;
+      if (replies.length === 0) {
+        return ok(
+          { ...data, note: '详情页已加载，但页面上没有读到回复：可能本来就没有，或被折叠在「显示更多回复」里' },
+          [...tips, '页面上没有读到回复'],
+        );
+      }
+      return ok(data, [...tipsWithCount, `按页面读到 ${replies.length} 条回复`]);
     },
   });
 
