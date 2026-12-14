@@ -368,6 +368,15 @@ importers:
         specifier: ^3.24.0
         version: 3.25.76
 
+  plugins/douyin-creator:
+    dependencies:
+      '@xbrowser/plugin-kit':
+        specifier: ^0.1.0
+        version: link:../../packages/plugin-kit
+      zod:
+        specifier: ^3.24.0
+        version: 3.25.76
+
   plugins/dribbble:
     dependencies:
       '@xbrowser/plugin-kit':
@@ -917,6 +926,15 @@ importers:
         specifier: ^3.24.0
         version: 3.25.76
 
+  plugins/wechat-channels:
+    dependencies:
+      '@xbrowser/plugin-kit':
+        specifier: ^0.1.0
+        version: link:../../packages/plugin-kit
+      zod:
+        specifier: ^3.24.0
+        version: 3.25.76
+
   plugins/weibo:
     dependencies:
       '@xbrowser/plugin-kit':
@@ -964,6 +982,15 @@ importers:
 
   plugins/xiaohongshu:
     dependencies:
+      zod:
+        specifier: ^3.24.0
+        version: 3.25.76
+
+  plugins/xiaohongshu-creator:
+    dependencies:
+      '@xbrowser/plugin-kit':
+        specifier: ^0.1.0
+        version: link:../../packages/plugin-kit
       zod:
         specifier: ^3.24.0
         version: 3.25.76
