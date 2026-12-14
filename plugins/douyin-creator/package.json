@@ -1,0 +1,50 @@
+{
+  "name": "xbrowser-plugin-douyin-creator",
+  "version": "1.1.0",
+  "description": "抖音创作者中心 - 上传视频存草稿或定时发布，支持横竖双封面、合集、自主声明「内容由AI生成」（复用你 Chrome 的登录态）",
+  "main": "index.ts",
+  "type": "module",
+  "license": "MIT",
+  "author": "dyyz1993",
+  "keywords": [
+    "xbrowser",
+    "xbrowser-plugin",
+    "douyin",
+    "抖音",
+    "creator",
+    "video-publish"
+  ],
+  "dependencies": {
+    "@xbrowser/plugin-kit": "^0.1.0",
+    "zod": "^3.24.0"
+  },
+  "peerDependencies": {
+    "@dyyz1993/xcli-core": ">=1.0.0"
+  },
+  "xbrowser": {
+    "name": "douyin-creator",
+    "slug": "douyin-creator",
+    "version": "1.1.0",
+    "author": "dyyz1993",
+    "description": "抖音创作者中心 - 上传视频存草稿或定时发布，支持横竖双封面、合集、自主声明「内容由AI生成」（复用你 Chrome 的登录态）",
+    "site": "https://creator.douyin.com",
+    "requiresLogin": true,
+    "permissions": [
+      "shell",
+      "filesystem-read",
+      "network"
+    ],
+    "commands": [
+      "status",
+      "drafts",
+      "draft"
+    ],
+    "tags": [
+      "douyin",
+      "抖音",
+      "video",
+      "publish",
+      "schedule"
+    ]
+  }
+}

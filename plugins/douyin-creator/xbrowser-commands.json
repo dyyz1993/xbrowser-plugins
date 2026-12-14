@@ -1,0 +1,123 @@
+[
+  {
+    "name": "status",
+    "description": "登录态 + 抖音昵称 / 抖音号",
+    "loginRequired": "optional",
+    "parameters": [
+      {
+        "name": "task",
+        "type": "string",
+        "required": false,
+        "description": "任务组名，默认 douyin-creator"
+      }
+    ],
+    "examples": [
+      {
+        "cmd": "xbrowser douyin-creator status --json",
+        "description": "查询登录态与账号"
+      }
+    ]
+  },
+  {
+    "name": "drafts",
+    "description": "内容管理页的作品 / 草稿列表（只读）",
+    "loginRequired": "optional",
+    "parameters": [
+      {
+        "name": "task",
+        "type": "string",
+        "required": false,
+        "description": "任务组名"
+      }
+    ],
+    "examples": [
+      {
+        "cmd": "xbrowser douyin-creator drafts --json",
+        "description": "列出草稿"
+      }
+    ]
+  },
+  {
+    "name": "draft",
+    "description": "上传视频：标题/描述 + 横竖封面 + 合集 + 自主声明「内容由AI生成」→ 存草稿；给 --schedule 则定时发布（会真发）",
+    "loginRequired": "optional",
+    "parameters": [
+      {
+        "name": "video",
+        "type": "string",
+        "required": true,
+        "description": "视频文件路径"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "description": "作品标题（≤30字）"
+      },
+      {
+        "name": "desc",
+        "type": "string",
+        "required": true,
+        "description": "作品描述，话题写成 #话题"
+      },
+      {
+        "name": "cover",
+        "type": "string",
+        "required": false,
+        "description": "横封面（jpg/png，4:3）"
+      },
+      {
+        "name": "coverVertical",
+        "type": "string",
+        "required": false,
+        "description": "竖封面（jpg/png，3:4）"
+      },
+      {
+        "name": "collection",
+        "type": "string",
+        "required": false,
+        "description": "加入合集（须该账号已建）"
+      },
+      {
+        "name": "aiTag",
+        "type": "boolean",
+        "required": false,
+        "description": "勾选自主声明「内容由AI生成」，默认开"
+      },
+      {
+        "name": "schedule",
+        "type": "string",
+        "required": false,
+        "description": "定时发布 YYYY-MM-DD HH:mm 或 auto；不传=只存草稿，传了=真的提交定时发布"
+      },
+      {
+        "name": "dryRun",
+        "type": "boolean",
+        "required": false,
+        "description": "试跑：填好表单但不点保存/发布"
+      },
+      {
+        "name": "timeout",
+        "type": "number",
+        "required": false,
+        "description": "等视频上传处理的最长秒数，默认 300"
+      },
+      {
+        "name": "task",
+        "type": "string",
+        "required": false,
+        "description": "任务组名"
+      }
+    ],
+    "examples": [
+      {
+        "cmd": "xbrowser douyin-creator draft --json --video /abs/a.mp4 --title 标题 --desc '描述 #少儿英语' --cover /abs/c4x3.jpg --coverVertical /abs/c3x4.jpg",
+        "description": "带封面和 AI 声明存一条草稿"
+      },
+      {
+        "cmd": "xbrowser douyin-creator draft --json --video /abs/a.mp4 --desc '描述' --cover /abs/c4x3.jpg --coverVertical /abs/c3x4.jpg --schedule '2026-12-16 18:00'",
+        "description": "定时到 2026-12-16 18:00 发布"
+      }
+    ]
+  }
+]
