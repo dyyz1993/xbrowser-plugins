@@ -1,0 +1,45 @@
+[
+  {
+    "name": "status",
+    "description": "登录态 + 视频号名称 / ID",
+    "loginRequired": "optional",
+    "parameters": [
+      {
+        "name": "task",
+        "type": "string",
+        "required": false,
+        "description": "浏览器里的任务组名（标签页分组标题），默认 wechat-channels"
+      }
+    ],
+    "examples": [{ "cmd": "xbrowser wechat-channels status --json", "description": "查询登录态与账号信息" }]
+  },
+  {
+    "name": "drafts",
+    "description": "草稿箱列表（只读）",
+    "loginRequired": "optional",
+    "parameters": [
+      { "name": "task", "type": "string", "required": false, "description": "任务组名，默认 wechat-channels" }
+    ],
+    "examples": [{ "cmd": "xbrowser wechat-channels drafts --json", "description": "列出草稿箱里的全部草稿" }]
+  },
+  {
+    "name": "draft",
+    "description": "上传视频并保存为草稿（不发表；可带双封面、AI 标注、合集；保存后自动到草稿箱核对）",
+    "loginRequired": "optional",
+    "parameters": [
+      { "name": "video", "type": "string", "required": true, "description": "视频文件路径（mp4 / m4v / mov）" },
+      { "name": "desc", "type": "string", "required": true, "description": "视频描述，可换行；话题建议 2-3 个（如 #小雅和泓泓 #少儿英语）" },
+      { "name": "title", "type": "string", "required": false, "description": "短标题（默认取描述第一行；特殊字符自动换成空格）" },
+      { "name": "cover", "type": "string", "required": false, "description": "主页封面图片路径（jpg / png，3:4 竖图 900×1200 最佳）" },
+      { "name": "coverShare", "type": "string", "required": false, "description": "分享卡片封面路径（jpg / png，4:3 横图 1200×900 最佳）" },
+      { "name": "markTag", "type": "string", "required": false, "description": "视频标注；AI 生成的视频必须填 含AI生成内容" },
+      { "name": "collection", "type": "string", "required": false, "description": "加入的合集名称（须先在助手「内容管理 → 视频 → 合集」创建）" },
+      { "name": "timeout", "type": "number", "required": false, "default": 300, "description": "等视频上传处理的最长秒数" },
+      { "name": "task", "type": "string", "required": false, "default": "wechat-channels", "description": "任务组名" }
+    ],
+    "examples": [
+      { "cmd": "xbrowser wechat-channels draft --video /abs/a.mp4 --desc \"第1集 #小雅和泓泓 #少儿英语\" --markTag \"含AI生成内容\"", "description": "存一条标注 AI 的草稿" },
+      { "cmd": "xbrowser wechat-channels draft --video ./a.mp4 --desc \"$(cat desc.txt)\" --cover cover_3x4.jpg --coverShare cover_4x3.jpg --collection \"小学英语一年级\" --timeout 600", "description": "双封面 + 加入合集" }
+    ]
+  }
+]
