@@ -1,0 +1,50 @@
+{
+  "name": "xbrowser-plugin-wechat-channels",
+  "version": "1.1.0",
+  "description": "微信视频号助手 - 上传视频保存为草稿，支持主页/分享双封面、AI 内容标注与合集（复用你 Chrome 的登录态，保存后到草稿箱核对）",
+  "main": "index.ts",
+  "type": "module",
+  "license": "MIT",
+  "author": "dyyz1993",
+  "keywords": [
+    "xbrowser",
+    "xbrowser-plugin",
+    "wechat",
+    "channels",
+    "视频号",
+    "video-publish"
+  ],
+  "dependencies": {
+    "@xbrowser/plugin-kit": "^0.1.0",
+    "zod": "^3.24.0"
+  },
+  "peerDependencies": {
+    "@dyyz1993/xcli-core": ">=1.0.0"
+  },
+  "xbrowser": {
+    "name": "wechat-channels",
+    "slug": "wechat-channels",
+    "version": "1.1.0",
+    "author": "dyyz1993",
+    "description": "微信视频号助手 - 上传视频保存为草稿（双封面 / AI 标注 / 合集）",
+    "site": "https://channels.weixin.qq.com/platform",
+    "requiresLogin": true,
+    "permissions": [
+      "shell",
+      "filesystem-read",
+      "network"
+    ],
+    "commands": [
+      "status",
+      "drafts",
+      "draft"
+    ],
+    "tags": [
+      "wechat",
+      "channels",
+      "视频号",
+      "video",
+      "publish"
+    ]
+  }
+}
