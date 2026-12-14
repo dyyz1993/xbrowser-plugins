@@ -1,0 +1,48 @@
+{
+  "name": "xbrowser-plugin-xiaohongshu-creator",
+  "version": "1.0.0",
+  "main": "index.ts",
+  "type": "module",
+  "license": "MIT",
+  "author": "dyyz1993",
+  "description": "小红书创作服务平台 - 上传视频存草稿或定时发布，带内容声明「笔记含AI合成内容」（复用你 Chrome 的登录态）",
+  "keywords": [
+    "xbrowser",
+    "xbrowser-plugin",
+    "xiaohongshu",
+    "小红书",
+    "video-publish"
+  ],
+  "dependencies": {
+    "@xbrowser/plugin-kit": "^0.1.0",
+    "zod": "^3.24.0"
+  },
+  "peerDependencies": {
+    "@dyyz1993/xcli-core": ">=1.0.0"
+  },
+  "xbrowser": {
+    "name": "xiaohongshu-creator",
+    "slug": "xiaohongshu-creator",
+    "version": "1.0.0",
+    "author": "dyyz1993",
+    "description": "小红书创作服务平台 - 上传视频存草稿或定时发布，带内容声明「笔记含AI合成内容」",
+    "site": "https://creator.xiaohongshu.com",
+    "requiresLogin": true,
+    "permissions": [
+      "shell",
+      "filesystem-read",
+      "network"
+    ],
+    "commands": [
+      "status",
+      "draft"
+    ],
+    "tags": [
+      "xiaohongshu",
+      "小红书",
+      "video",
+      "publish",
+      "schedule"
+    ]
+  }
+}

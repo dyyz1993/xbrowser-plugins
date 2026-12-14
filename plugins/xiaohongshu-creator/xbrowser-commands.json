@@ -1,0 +1,82 @@
+[
+  {
+    "name": "status",
+    "description": "登录态 + 小红书昵称",
+    "loginRequired": "optional",
+    "parameters": [
+      {
+        "name": "task",
+        "type": "string",
+        "required": false,
+        "description": "任务组名，默认 xiaohongshu-creator"
+      }
+    ],
+    "examples": [
+      {
+        "cmd": "xbrowser xiaohongshu-creator status --json",
+        "description": "查询登录态与账号"
+      }
+    ]
+  },
+  {
+    "name": "draft",
+    "description": "上传视频：标题/正文 + 内容声明「笔记含AI合成内容」→ 存草稿；给 --schedule 则定时发布（会真发）",
+    "loginRequired": "optional",
+    "parameters": [
+      {
+        "name": "video",
+        "type": "string",
+        "required": true,
+        "description": "视频文件路径"
+      },
+      {
+        "name": "desc",
+        "type": "string",
+        "required": true,
+        "description": "笔记正文，话题写成 #话题"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "description": "标题（≤20字）"
+      },
+      {
+        "name": "aiTag",
+        "type": "boolean",
+        "required": false,
+        "description": "选「笔记含AI合成内容」，默认开"
+      },
+      {
+        "name": "schedule",
+        "type": "string",
+        "required": false,
+        "description": "定时发布 YYYY-MM-DD HH:mm 或 auto；不传=只存草稿，传了=真的提交定时发布"
+      },
+      {
+        "name": "dryRun",
+        "type": "boolean",
+        "required": false,
+        "description": "试跑：填好表单但不点保存/发布"
+      },
+      {
+        "name": "timeout",
+        "type": "number",
+        "required": false,
+        "description": "等视频上传处理的最长秒数，默认 300"
+      },
+      {
+        "name": "task",
+        "type": "string",
+        "required": false,
+        "description": "任务组名"
+      }
+    ],
+    "examples": [
+      {
+        "cmd": "xbrowser xiaohongshu-creator draft --json --video /abs/a.mp4 --title 标题 --desc '正文 #少儿英语'",
+        "description": "带 AI 声明存一条草稿"
+      }
+    ]
+  }
+]
