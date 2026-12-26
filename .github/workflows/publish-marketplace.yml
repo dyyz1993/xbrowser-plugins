@@ -1,0 +1,54 @@
+name: Publish plugins to the marketplace
+
+# 合并进 master 且改了 plugins/**，就把「本地版本 > 市场版本」的插件发到 marketplace；
+# 也可以在 Actions 页手动跑（只发某几个，或只预览不上传）。
+# 插件发布由本仓库负责，不再跟着 dyyz1993/xbrowser 的 CLI 发版走。
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'plugins/**'
+  workflow_dispatch:
+    inputs:
+      only:
+        description: >-
+          Only publish these plugin slugs (comma-separated, e.g. devto,twitter).
+          Empty = every publishable plugin
+        required: false
+        type: string
+        default: ''
+      dry_run:
+        description: 'Dry run: print what would be published, upload nothing'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# 发布要排队，不能被打断
+concurrency:
+  group: publish-marketplace
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish plugins
+    runs-on: ubuntu-latest
+    # 脚本只用 Node 内置模块和系统 tar，不需要 pnpm install。候选插件逐个上传，单个秒级；
+    # 30 分钟是给市场变慢时留的余量。
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Publish plugins to marketplace
+        env:
+          XBROWSER_MARKETPLACE_TOKEN: ${{ secrets.XBROWSER_MARKETPLACE_TOKEN }}
+          # workflow_dispatch 的两个输入；push 触发时都是空的
+          XBROWSER_PUBLISH_ONLY: ${{ inputs.only }}
+          XBROWSER_PUBLISH_DRY_RUN: ${{ inputs.dry_run == true && '1' || '' }}
+          https_proxy: ''
+          http_proxy: ''
+        run: node scripts/publish-plugins.mjs
