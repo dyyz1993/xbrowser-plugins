@@ -22,7 +22,7 @@
  * - 查线上版本是并发的；本地 > 线上、或者市场没有这个插件（404）才发
  * - 线上版本查不到（网络错误、非 404 的错误响应）的不发：不知道线上是几，
  *   就不冒降级或重传的风险。这种插件记为 unknown，本次运行以非零退出
- * - 上传串行，单个失败不阻塞其他；全部失败（非 403）才非零退出
+ * - 上传串行，单个失败不阻塞其他；一个都没发出去且存在失败或被拒（403）时非零退出
  * - --dry-run 只打印会发哪些、跳过哪些、为什么，不上传
  * - 只用 Node 内置模块和系统 tar，不需要装依赖
  */
@@ -367,10 +367,12 @@ export async function run(options = {}) {
     }
   }
 
-  // 判定沿用原脚本：有真实失败（非 403）且无一成功 → 失败；全为 403 只是提示。
+  // 一个都没发出去、而且有失败或被拒的，判失败：这条流水线就是为了发布，发不出去必须看得见。
+  // 被市场拒绝（403）和别的失败一样算——原脚本把全 403 当成功，运行绿着什么都没发。
   // 另外两种也判失败：有插件的线上版本没查到（unknown），或 --only 点错了名字。
+  const notPublished = summary.failed.length + summary.forbidden.length;
   if (
-    (summary.published.length === 0 && summary.failed.length > 0) ||
+    (summary.published.length === 0 && notPublished > 0) ||
     summary.unknown.length > 0 ||
     summary.notFound.length > 0
   ) {
@@ -391,9 +393,9 @@ export async function run(options = {}) {
   out.log(`failed:    ${list(summary.failed)}`);
   out.log(`forbidden: ${summary.forbidden.length ? summary.forbidden.join(', ') : '（无）'}（其他作者条目，需原作者/管理员更新）`);
   if (summary.notFound.length) out.log(`not found: ${summary.notFound.join(', ')}（--only 点名，但没有可上架的目录）`);
-  // 全为 403 时运行是绿的，所以要在日志里写明走的是哪条分支
+  // 被拒的要在 Actions 页面上显眼：这类运行判失败
   if (summary.forbidden.length) {
-    out.log(`::notice::${summary.forbidden.length} 个插件为其他作者条目（403），跳过更新`);
+    out.log(`::error::${summary.forbidden.length} 个插件被市场拒绝（403），没有发布`);
   }
 
   return summary;

@@ -672,7 +672,7 @@ describe('failures and the token', () => {
     expect(summary.exitCode).toBe(1);
   });
 
-  it('treats all-403 as a permission boundary rather than a pipeline failure', async () => {
+  it('fails the run when every candidate is refused (403): a publish that did not happen must be visible', async () => {
     const h = harness({}, () => ({
       status: 403,
       body: { success: false, error: 'Only the plugin author can update' },
@@ -683,9 +683,9 @@ describe('failures and the token', () => {
 
     expect(summary.forbidden).toEqual(['alpha']);
     expect(summary.failed).toEqual([]);
-    expect(summary.exitCode).toBe(0);
-    // 绿，但日志里要看得见走的是哪条分支（和原脚本的 ::notice:: 一致）
-    expect(h.log.lines.join('\n')).toMatch(/::notice::1 个插件为其他作者条目（403），跳过更新/);
+    expect(summary.exitCode).toBe(1);
+    // 这条流水线就是为了发布：一个都没发出去，运行不能是绿的
+    expect(h.log.lines.join('\n')).toMatch(/::error::1 个插件被市场拒绝（403），没有发布/);
   });
 });
 
