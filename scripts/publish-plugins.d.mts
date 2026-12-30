@@ -80,6 +80,8 @@ export interface RunOptions {
   dryRun?: boolean;
   /** Require a matching receipt and verify publicly approved versions by GET. */
   verifyPublic?: boolean;
+  verifyOnly?: boolean;
+  checkReviewQueue?: boolean;
   /** Injected clock for simulating the rate and cache windows in tests. */
   wait?: (ms: number) => Promise<void>;
   /** Injected for tests; defaults to the global fetch. */
@@ -98,6 +100,7 @@ export interface RunSummary {
   published: string[];
   pending: string[];
   /** Existing submissions and moderation decisions, never uploaded again. */
+  historical: { pending: number; rejected: number; removed: number };
   awaiting: string[];
   rejected: string[];
   removed: string[];

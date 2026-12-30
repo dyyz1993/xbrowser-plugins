@@ -77,6 +77,7 @@ xbrowser plugin check --offline
 - 提交新版本前同步提高 `version` 和 `xbrowser.version`，在 `CHANGELOG.md` 记录变化。确认 `LICENSE` 的授权范围，更新 `MARKET_DESCRIPTION.md`。缺少其中任一文件的目录会被跳过，CLI 静态检查通过也不例外。
 - `pnpm check:contracts` 和发布预览会核实候选插件的授权声明、市场简介、许可文件及当前版本的变更内容。变更记录用 `## [1.2.3]` 这类标题，正文写在下一行。不要用空文件凑齐材料。
 - [逐个核对插件来源](PLUGIN_SOURCES.md)。OpenCLI 迁移批次中，有些插件当时已有命令，另一些只有站点框架、后续才加入命令。两类都保留上游 Apache-2.0 许可和署名，XBrowser 自有部分采用 MIT。相应目录采用 `(MIT AND Apache-2.0)` 声明，保留完整 `LICENSE` 和说明来源及改动的 `NOTICE`。其他插件按各自目录中的授权文件处理。
+- Actions 的 `verify_only` 模式只读核对公开版本和历史审核记录，存在无法解释的缺失版本时任务失败。正式发布和只读核对均使用现有发布账号权限检查旧账号提交的同名条目，只报告汇总数量，不代审或覆盖。匿名 `dry_run` 不访问审核接口。
 - [上传脚本](scripts/publish-plugins.mjs) 预演只检查公开版本，404 也可能表示尚未公开。正式上传前还会通过 `/api/plugins/mine` 核对作者记录，跳过已下架、同版本待审及未升级的被拒版本。作者记录不完整时停止上传。其他查询失败会标为 `unknown` 并使任务失败。它使用系统 `tar`，上传前请检查整个插件目录。
 - 只读预览无需令牌，会向目标市场查询版本。可设置 `XBROWSER_MARKETPLACE_URL` 指向测试服务。
 
