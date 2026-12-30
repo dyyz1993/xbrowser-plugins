@@ -964,6 +964,47 @@ describe('the command line', () => {
 });
 
 describe('release monitoring', () => {
+  it('reconciles paged legacy entries without exposing other authors or writing to the queue', async () => {
+    const h = harness();
+    h.plugin('legacy');
+    h.plugin('retired');
+    const result = await run(h.options({
+      checkReviewQueue: true, verifyPublic: true, verifyOnly: true,
+      fetchImpl: async (input, init) => {
+        const url = new URL(String(input));
+        if (!url.pathname.startsWith('/api/admin/')) return h.registry.fetch(input, init);
+        expect(init?.method ?? 'GET').toBe('GET');
+        expect(init?.redirect).toBe('error');
+        expect(new Headers(init?.headers).get('authorization')).toBe('Bearer ' + TOKEN);
+        const status = url.searchParams.get('status');
+        const slugs = status === 'pending' ? ['unrelated', 'legacy'] : status === 'removed' ? ['retired'] : [];
+        const slug = slugs[Number(url.searchParams.get('page')) - 1];
+        const items = slug ? [{ slug, status, version: '1.0.0', rejectReason: 'private details' }] : [];
+        return jsonResponse(200, { success: true, data: { items, total: slugs.length } });
+      },
+    }));
+    expect(result.historical).toEqual({ pending: 1, rejected: 0, removed: 1 });
+    expect(result.exitCode).toBe(0);
+    expect(h.registry.posts).toHaveLength(0);
+    expect(h.log.lines.join(' ')).not.toMatch(/unrelated|private details|legacy|retired/);
+  });
+
+  it('keeps verification read-only and reports a missing version as unverified', async () => {
+    const h = harness();
+    h.plugin('new');
+    const summary = await run(h.options({ verifyOnly: true }));
+    expect(summary.unverified).toEqual(['new@1.0.0']);
+    expect(summary.exitCode).toBe(1);
+    expect(h.registry.posts).toHaveLength(0);
+  });
+
+  it('does not post when the review queue is inaccessible', async () => {
+    const h = harness();
+    h.plugin('new');
+    await expect(run(h.options({ checkReviewQueue: true }))).rejects.toThrow('HTTP 404');
+    expect(h.registry.posts).toHaveLength(0);
+  });
+
   it('checks existing submissions once and respects moderation even on a public 404', async () => {
     const h = harness({ waiting: '0.9.0' });
     const items = [

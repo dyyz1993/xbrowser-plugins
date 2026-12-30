@@ -206,6 +206,46 @@ async function authorReleases(url, token, fetchImpl = globalThis.fetch) {
   return releases;
 }
 
+// Older releases can belong to a different publishing identity. Read only
+// non-public states with the existing marketplace publisher's permissions.
+// Keep no author data, rejection reasons or records outside this release.
+async function reviewQueue(url, token, selected, own, beforeRequest, fetchImpl = globalThis.fetch) {
+  const wanted = new Set(selected.map(item => item.slug));
+  const held = new Map();
+  for (const status of ['pending', 'rejected', 'removed']) {
+    const seen = new Set();
+    let total;
+    for (let page = 1; ; page++) {
+      await beforeRequest();
+      const res = await fetchImpl(`${url}/api/admin/plugins/pending?status=${status}&page=${page}&limit=50`, {
+        headers: { Authorization: `Bearer ${token}` },
+        redirect: 'error',
+        signal: AbortSignal.timeout(HTTP_TIMEOUT_MS),
+      });
+      if (!res.ok) throw new Error(`无法核对历史审核记录 (HTTP ${res.status})，停止上传`);
+      const body = await res.json().catch(() => null);
+      const data = body?.data;
+      if (body?.success !== true || !Array.isArray(data?.items) || !Number.isSafeInteger(data.total) ||
+          data.total < 0 || (page > 1 && total !== data.total) || (!data.items.length && data.total)) {
+        throw new Error('审核记录分页不完整，停止上传');
+      }
+      total = data.total;
+      for (const item of data.items) {
+        if (!item?.slug || item.status !== status || seen.has(item.slug)) {
+          throw new Error('审核记录不一致，停止上传');
+        }
+        seen.add(item.slug);
+        if (!wanted.has(item.slug) || own.has(item.slug)) continue;
+        if (held.has(item.slug)) throw new Error('审核状态变更，停止上传');
+        held.set(item.slug, { status, version: item.version });
+      }
+      if (seen.size === total) break;
+      if (seen.size > total) throw new Error('审核记录数量异常，停止上传');
+    }
+  }
+  return held;
+}
+
 /** 发不发、为什么。 */
 export function decide(candidate, remote) {
   if (!isReleaseVersion(candidate.version) || (remote.version != null && !isReleaseVersion(remote.version))) {
@@ -363,6 +403,8 @@ export async function run(options = {}) {
     only = [],
     dryRun = false,
     verifyPublic = false,
+    checkReviewQueue = false,
+    verifyOnly = false,
     wait = ms => new Promise(resolve => setTimeout(resolve, ms)),
     fetchImpl,
     log = console,
@@ -411,12 +453,14 @@ export async function run(options = {}) {
 
   const approved = new Map();
   let releases;
+  let held = new Map();
 
   const summary = {
     dryRun: Boolean(dryRun),
     wouldPublish: [],
     published: [],
     pending: [],
+    historical: { pending: 0, rejected: 0, removed: 0 },
     awaiting: [],
     removed: [],
     rejected: [],
@@ -456,6 +500,19 @@ export async function run(options = {}) {
         if (!releases) {
           await beforeRequest();
           releases = await authorReleases(registry, token, fetchImpl);
+          if (checkReviewQueue) {
+            held = await reviewQueue(registry, token, selected, releases, beforeRequest, fetchImpl);
+          }
+        }
+        const existing = held.get(slug);
+        if (existing) {
+          if (existing.status !== 'removed' && existing.version !== candidate.version) {
+            summary.unknown.push(slug);
+            out.error(`::error::${slug} 历史记录版本不同，需要原作者核对`);
+          } else {
+            summary.historical[existing.status]++;
+          }
+          continue;
         }
         const own = releases.get(slug);
         if (own) {
@@ -478,6 +535,10 @@ export async function run(options = {}) {
         }
       }
       summary.wouldPublish.push(`${slug}@${candidate.version}`);
+      if (verifyOnly && !dryRun) {
+        summary.unverified.push(slug + '@' + candidate.version);
+        continue;
+      }
       if (dryRun) {
         out.log(`[dry-run] 会发 ${slug}：${reason}`);
         continue;
@@ -549,6 +610,8 @@ export async function run(options = {}) {
       `planned=${summary.wouldPublish.length} submitted=${summary.published.length} ` +
       `verified=${summary.verified.length} pending=${summary.pending.length} skipped=${summary.skipped.length} ` +
       `awaiting=${summary.awaiting.length} rejected=${summary.rejected.length} removed=${summary.removed.length} ` +
+      `verifyOnly=${Boolean(verifyOnly)} historicalPending=${summary.historical.pending} ` +
+      `historicalRejected=${summary.historical.rejected} historicalRemoved=${summary.historical.removed} ` +
       `failed=${summary.failed.length} forbidden=${summary.forbidden.length} unknown=${summary.unknown.length} ` +
       `unverified=${summary.unverified.length} missing=${summary.notFound.length}`);
     for (const key of dryRun ? ['wouldPublish'] : ['pending', 'verified', 'unverified', 'awaiting', 'rejected', 'removed']) {
@@ -619,6 +682,8 @@ export function resolveOptions(env, argv) {
     only: args.only.length ? args.only : parseOnly(env.XBROWSER_PUBLISH_ONLY),
     dryRun: args.dryRun || isTruthy(env.XBROWSER_PUBLISH_DRY_RUN),
     verifyPublic: isTruthy(env.XBROWSER_VERIFY_PUBLICATION),
+    verifyOnly: isTruthy(env.XBROWSER_VERIFY_ONLY),
+    checkReviewQueue: isTruthy(env.XBROWSER_CHECK_REVIEW_QUEUE),
     help: args.help,
     error: args.error,
   };
