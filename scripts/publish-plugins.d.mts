@@ -97,6 +97,10 @@ export interface RunSummary {
   /** Uploaded successfully (`slug@version(status)`); always empty in dry-run. */
   published: string[];
   pending: string[];
+  /** Existing submissions and moderation decisions, never uploaded again. */
+  awaiting: string[];
+  rejected: string[];
+  removed: string[];
   verified: string[];
   unverified: string[];
   /** `slug@local（线上 remote）` for plugins not above the market version. */

@@ -139,7 +139,7 @@ export function findPublishablePlugins(pluginsDir) {
 }
 
 /**
- * 查线上版本。404= 市场没有这个插件，按新上架；
+ * 查线上版本。404 只代表没有公开版本，正式上传前还要核对作者记录；
  * 其余失败（网络错误、别的状态码）= 不知道线上是几，不当作新上架。
  */
 export async function lookupRemote(slug, { url, fetchImpl = globalThis.fetch }) {
@@ -179,6 +179,31 @@ export async function lookupRemote(slug, { url, fetchImpl = globalThis.fetch }) 
       error: code ? `${flatten(e?.message ?? e)} (${code})` : flatten(e?.message ?? e) || 'request failed',
     };
   }
+}
+
+// Public 404s also cover pending, rejected and removed releases. Query the
+// authenticated author view once before the first write. Never log its body.
+async function authorReleases(url, token, fetchImpl = globalThis.fetch) {
+  const res = await fetchImpl(url + '/api/plugins/mine', {
+    headers: { Authorization: `Bearer ${token}` },
+    redirect: 'error',
+    signal: AbortSignal.timeout(HTTP_TIMEOUT_MS),
+  });
+  if (!res.ok) throw new Error(`无法核对作者发布记录 (HTTP ${res.status})，停止上传`);
+  const body = await res.json().catch(() => null);
+  const items = body?.data?.items;
+  if (body?.success !== true || !Array.isArray(items) || items.length !== body.data.total) {
+    throw new Error('作者发布记录不完整，停止上传');
+  }
+  const releases = new Map();
+  for (const item of items) {
+    if (!item?.slug || releases.has(item.slug) ||
+        !['pending', 'rejected', 'removed', 'approved'].includes(item.status)) {
+      throw new Error('作者发布记录异常，停止上传');
+    }
+    releases.set(item.slug, { version: item.version, status: item.status });
+  }
+  return releases;
 }
 
 /** 发不发、为什么。 */
@@ -385,12 +410,16 @@ export async function run(options = {}) {
   const notFoundSlugs = wanted.filter((slug) => !selected.some((c) => c.slug === slug));
 
   const approved = new Map();
+  let releases;
 
   const summary = {
     dryRun: Boolean(dryRun),
     wouldPublish: [],
     published: [],
     pending: [],
+    awaiting: [],
+    removed: [],
+    rejected: [],
     verified: [],
     unverified: [],
     skipped: [],
@@ -423,6 +452,31 @@ export async function run(options = {}) {
       summary.unknown.push(`${slug}（${remote.error ?? '原因未知'}）`);
       out.error(`::error::${slug} ${reason}，不发`);
     } else {
+      if (!dryRun) {
+        if (!releases) {
+          await beforeRequest();
+          releases = await authorReleases(registry, token, fetchImpl);
+        }
+        const own = releases.get(slug);
+        if (own) {
+          const id = slug + '@' + candidate.version;
+          if (own.status === 'removed' || (own.status === 'rejected' && !versionGt(candidate.version, own.version))) {
+            summary[own.status].push(id);
+            out.log(`保留审核决定，跳过 ${id} (${own.status})`);
+            continue;
+          }
+          if (own.status === 'pending' && own.version === candidate.version) {
+            summary.awaiting.push(id);
+            out.log(`已在审核中，跳过 ${id}`);
+            continue;
+          }
+          if (own.status === 'pending' || !versionGt(candidate.version, own.version)) {
+            summary.unknown.push(slug);
+            out.error(`::error::${slug} 存在其他待审版本或公开版本与作者记录不一致，停止该项上传`);
+            continue;
+          }
+        }
+      }
       summary.wouldPublish.push(`${slug}@${candidate.version}`);
       if (dryRun) {
         out.log(`[dry-run] 会发 ${slug}：${reason}`);
@@ -494,9 +548,10 @@ export async function run(options = {}) {
     out.log(`::notice title=Marketplace release::dryRun=${summary.dryRun} checked=${selected.length} ` +
       `planned=${summary.wouldPublish.length} submitted=${summary.published.length} ` +
       `verified=${summary.verified.length} pending=${summary.pending.length} skipped=${summary.skipped.length} ` +
+      `awaiting=${summary.awaiting.length} rejected=${summary.rejected.length} removed=${summary.removed.length} ` +
       `failed=${summary.failed.length} forbidden=${summary.forbidden.length} unknown=${summary.unknown.length} ` +
       `unverified=${summary.unverified.length} missing=${summary.notFound.length}`);
-    for (const key of dryRun ? ['wouldPublish'] : ['pending', 'verified', 'unverified']) {
+    for (const key of dryRun ? ['wouldPublish'] : ['pending', 'verified', 'unverified', 'awaiting', 'rejected', 'removed']) {
       const versions = summary[key].filter(item => /^[a-z0-9_-]+@\d+\.\d+\.\d+$/.test(item));
       if (versions.length) out.log(`::notice title=Marketplace ${key}::${versions.join(', ')}`);
     }

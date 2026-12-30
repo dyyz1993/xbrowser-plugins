@@ -150,6 +150,7 @@ function createFakeRegistry(remotes: Record<string, RemoteState> = {}, respond?:
     const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
     const path = new URL(raw).pathname;
     if (!init || (init.method ?? 'GET') === 'GET') {
+      if (path === '/api/plugins/mine') return jsonResponse(200, { success: true, data: { items: [], total: 0 } });
       gets.push(path);
       const slug = decodeURIComponent(path.slice('/api/plugins/'.length));
       const state = remotes[slug] ?? null;
@@ -266,6 +267,10 @@ async function startFakeServer(
       res.setHeader('content-type', 'application/json');
       if (req.method === 'GET') {
         const path = req.url ?? '';
+        if (path === '/api/plugins/mine') {
+          res.end(JSON.stringify({ success: true, data: { items: [], total: 0 } }));
+          return;
+        }
         gets.push(path);
         const slug = decodeURIComponent(path.slice('/api/plugins/'.length));
         const version = remotes[slug];
@@ -959,6 +964,42 @@ describe('the command line', () => {
 });
 
 describe('release monitoring', () => {
+  it('checks existing submissions once and respects moderation even on a public 404', async () => {
+    const h = harness({ waiting: '0.9.0' });
+    const items = [
+      { slug: 'waiting', status: 'pending', version: '1.0.0' },
+      { slug: 'deleted', status: 'removed', version: '0.9.0' },
+      { slug: 'declined', status: 'rejected', version: '1.0.0' },
+      { slug: 'corrected', status: 'rejected', version: '0.9.0' },
+    ];
+    for (const { slug } of items) h.plugin(slug);
+    let reads = 0;
+    const result = await run(h.options({
+      fetchImpl: async (input, init) => {
+        if (!String(input).endsWith('/mine')) return h.registry.fetch(input, init);
+        reads++;
+        expect(new Headers(init?.headers).get('authorization')).toBe('Bearer ' + TOKEN);
+        expect(init?.redirect).toBe('error');
+        return jsonResponse(200, { success: true, data: { items, total: items.length } });
+      },
+    }));
+    expect(reads).toBe(1);
+    expect(result).toMatchObject({ exitCode: 0, awaiting: ['waiting@1.0.0'], removed: ['deleted@1.0.0'],
+      rejected: ['declined@1.0.0'], wouldPublish: ['corrected@1.0.0'] });
+    expect(h.registry.posts).toHaveLength(1);
+  });
+
+  it('stops before posting when the author list is incomplete', async () => {
+    const h = harness();
+    h.plugin('first');
+    await expect(run(h.options({
+      fetchImpl: async (input, init) => String(input).endsWith('/mine')
+        ? jsonResponse(200, { success: true, data: { items: [], total: 1 } })
+        : h.registry.fetch(input, init),
+    }))).rejects.toThrow('记录不完整');
+    expect(h.registry.posts).toHaveLength(0);
+  });
+
   it('paces reads and uploads, verifies approved versions anonymously and leaves pending ones alone', async () => {
     const live: Record<string, string> = { unchanged: '1.0.0' };
     const h = harness(live, post => {
@@ -976,12 +1017,12 @@ describe('release monitoring', () => {
       fetchImpl: async (input, init) => {
         const method = init?.method ?? 'GET';
         methods.push(method);
-        expect(new Headers(init?.headers).has('authorization')).toBe(method === 'POST');
+        expect(new Headers(init?.headers).has('authorization')).toBe(method === 'POST' || String(input).endsWith('/mine'));
         return h.registry.fetch(input, init);
       },
     }));
-    expect(methods).toEqual(['GET', 'POST', 'GET', 'POST', 'GET', 'GET']);
-    expect(waits).toEqual([800, 800, 800, 800, 800]);
+    expect(methods).toEqual(['GET', 'GET', 'POST', 'GET', 'POST', 'GET', 'GET']);
+    expect(waits).toEqual([800, 800, 800, 800, 800, 800]);
     expect(summary).toMatchObject({
       exitCode: 0, verified: ['approved@1.0.0'], pending: ['pending@1.0.0'], unverified: [],
     });
