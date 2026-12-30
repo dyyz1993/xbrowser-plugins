@@ -53,6 +53,7 @@ jobs:
         env:
           XBROWSER_MARKETPLACE_TOKEN: ${{ inputs.dry_run != true && secrets.XBROWSER_MARKETPLACE_TOKEN || '' }}
           # workflow_dispatch 的两个输入；push 触发时都是空的
+          XBROWSER_VERIFY_PUBLICATION: '1'
           XBROWSER_PUBLISH_ONLY: ${{ inputs.only }}
           XBROWSER_PUBLISH_DRY_RUN: ${{ inputs.dry_run == true && '1' || '' }}
           https_proxy: ''

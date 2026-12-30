@@ -201,6 +201,7 @@ function harness(remotes: Record<string, RemoteState> = {}, respond?: Responder)
     url: 'https://market.test/',
     token: TOKEN,
     fetchImpl: registry.fetch,
+    wait: async () => {},
     log,
     tmpDir: dir,
     ...extra,
@@ -749,12 +750,18 @@ describe('what gets uploaded', () => {
     expect(post.bytes.length).toBeGreaterThan(0);
   });
 
-  it('packs the plugin directory without node_modules, .git or .DS_Store', async () => {
+  it('excludes local dependencies, credentials and environment files at any depth', async () => {
     const h = harness();
     h.plugin('alpha', {
       extra: {
         '.DS_Store': 'junk',
         'src/.DS_Store': 'junk',
+        '.env': 'local',
+        'src/.envrc': 'local',
+        'src/.env.production': 'local',
+        'src/.npmrc': 'local',
+        'src/auth.json': '{}',
+        'src/private.pem': 'local',
         'src/helper.ts': 'export const helper = 1;\n',
         '.git/config': '[core]\n',
         'node_modules/dep/index.js': 'module.exports = 1;\n',
@@ -786,6 +793,9 @@ describe('what gets uploaded', () => {
     expect(components(entries)).not.toContain('node_modules');
     expect(components(entries)).not.toContain('.git');
     expect(components(entries)).not.toContain('.DS_Store');
+    for (const name of ['.env', '.envrc', '.env.production', '.npmrc', 'auth.json', 'private.pem']) {
+      expect(components(entries)).not.toContain(name);
+    }
   });
 
   it('builds the tarball under tmpDir and removes it after uploading', async () => {
@@ -945,6 +955,87 @@ describe('the command line', () => {
     expect(result.stderr).toContain('查不到线上版本');
     expect(result.stderr).not.toContain('上架失败');
     expect(`${result.stdout}\n${result.stderr}`).not.toContain('dummy-cli-token');
+  });
+});
+
+describe('release monitoring', () => {
+  it('paces reads and uploads, verifies approved versions anonymously and leaves pending ones alone', async () => {
+    const live: Record<string, string> = { unchanged: '1.0.0' };
+    const h = harness(live, post => {
+      const { slug, version } = post.metadata;
+      if (slug === 'approved') live.approved = String(version);
+      const status = slug === 'approved' ? 'approved' : 'pending';
+      return { status: 201, body: { success: true, data: { slug, version, status } } };
+    });
+    for (const slug of ['approved', 'pending', 'unchanged']) h.plugin(slug);
+    const waits: number[] = [];
+    const methods: string[] = [];
+    const summary = await run(h.options({
+      verifyPublic: true,
+      wait: async ms => { waits.push(ms); },
+      fetchImpl: async (input, init) => {
+        const method = init?.method ?? 'GET';
+        methods.push(method);
+        expect(new Headers(init?.headers).has('authorization')).toBe(method === 'POST');
+        return h.registry.fetch(input, init);
+      },
+    }));
+    expect(methods).toEqual(['GET', 'POST', 'GET', 'POST', 'GET', 'GET']);
+    expect(waits).toEqual([800, 800, 800, 800, 800]);
+    expect(summary).toMatchObject({
+      exitCode: 0, verified: ['approved@1.0.0'], pending: ['pending@1.0.0'], unverified: [],
+    });
+    expect(h.log.lines.join('\n')).toContain('verified=1 pending=1 skipped=1');
+    expect(h.log.lines.join('\n')).not.toContain(TOKEN);
+  });
+
+  it('waits for stale public versions without repeating an upload', async () => {
+    const live = { first: '0.9.0' };
+    const h = harness(live);
+    h.plugin('first');
+    const summary = await run(h.options({
+      verifyPublic: true,
+      wait: async ms => { if (ms === 65_000) live.first = '1.0.0'; },
+    }));
+    expect(h.registry.posts).toHaveLength(1);
+    expect(h.registry.gets).toHaveLength(3);
+    expect(summary.verified).toEqual(['first@1.0.0']);
+    expect(summary.exitCode).toBe(0);
+  });
+
+  it('fails if an accepted release never becomes public, without retrying the POST', async () => {
+    const h = harness();
+    h.plugin('first');
+    const summary = await run(h.options({ verifyPublic: true }));
+    expect(h.registry.posts).toHaveLength(1);
+    expect(h.registry.gets).toHaveLength(4);
+    expect(summary.unverified).toEqual(['first@1.0.0']);
+    expect(summary.verified).toEqual([]);
+    expect(summary.exitCode).toBe(1);
+  });
+
+  it.each([
+    { slug: 'other', version: '1.0.0', status: 'approved' },
+    { slug: 'first', version: '2.0.0', status: 'pending' },
+    { slug: 'first', version: '1.0.0', status: 'rejected' },
+  ])('rejects an inconsistent receipt %o', async data => {
+    const h = harness({}, () => ({ status: 201, body: { success: true, data } }));
+    h.plugin('first');
+    const summary = await run(h.options({ verifyPublic: true }));
+    expect(summary.published).toEqual([]);
+    expect(summary.failed).toEqual(['first']);
+    expect(summary.exitCode).toBe(1);
+    expect(h.registry.posts).toHaveLength(1);
+  });
+
+  it('reports the dry run separately and never submits or verifies a preview', async () => {
+    const h = harness();
+    h.plugin('first');
+    const summary = await run(h.options({ verifyPublic: true, dryRun: true, token: undefined }));
+    expect(summary.exitCode).toBe(0);
+    expect(h.registry.posts).toHaveLength(0);
+    expect(h.registry.gets).toHaveLength(1);
+    expect(h.log.lines.join('\n')).toContain('dryRun=true checked=1 planned=1 submitted=0 verified=0');
   });
 });
 

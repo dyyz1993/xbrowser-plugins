@@ -10,6 +10,7 @@
  *   XBROWSER_MARKETPLACE_URL     市场地址，默认 https://xbrowser.dev
  *   XBROWSER_PUBLISH_ONLY        同 --only
  *   XBROWSER_PUBLISH_DRY_RUN=1   同 --dry-run
+ *   XBROWSER_VERIFY_PUBLICATION=1 核对审核状态和已通过版本的公开可见性
  *
  * 来历：从 dyyz1993/xbrowser 的 scripts/release/publish-plugins.mjs 移植。插件的
  * 正身在本仓库的 plugins/ 下，合并进 master 就上架（.github/workflows/
@@ -19,7 +20,7 @@
  * - 遍历 plugins/ 下各目录的 package.json；有 xbrowser.slug 且同目录有
  *   CHANGELOG.md / MARKET_DESCRIPTION.md / LICENSE 三件套的才算可上架插件
  *   （shared 这类内部目录不发）
- * - 查线上版本是并发的；本地 > 线上、或者市场没有这个插件（404）才发
+ * - 查询、上传和回查共享市场请求限额；本地 > 线上、或者市场没有这个插件（404）才发
  * - 线上版本查不到（网络错误、非 404 的错误响应）的不发：不知道线上是几，
  *   就不冒降级或重传的风险。这种插件记为 unknown，本次运行以非零退出
  * - 上传串行，单个失败不阻塞其他；出现失败或被拒（403）时非零退出
@@ -40,7 +41,7 @@ export const DEFAULT_MARKETPLACE_URL = 'https://xbrowser.dev';
 export const REQUIRED_MARKET_FILES = ['CHANGELOG.md', 'MARKET_DESCRIPTION.md', 'LICENSE'];
 // pnpm install 会在每个插件目录下生成 node_modules（里面是指向别处的符号链接），
 // 这些是本机的安装产物，不能进发布包
-export const TAR_EXCLUDES = ['node_modules', '.git', '.DS_Store', '.env', '.env.*', '.npmrc', '.yarnrc*', '*.key', '*.pem', 'auth.json', '.xbrowser', '.xcli', 'coverage', '*.tgz', '*.tar.gz'];
+export const TAR_EXCLUDES = ['node_modules', '.git', '.DS_Store', '.env*', '.npmrc', '.yarnrc*', '*.key', '*.pem', 'auth.json', '.xbrowser', '.xcli', 'coverage', '*.tgz', '*.tar.gz'];
 export const DEFAULT_PLUGINS_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'plugins');
 
 const TOKEN_ENV = 'XBROWSER_MARKETPLACE_TOKEN';
@@ -336,6 +337,8 @@ export async function run(options = {}) {
     token,
     only = [],
     dryRun = false,
+    verifyPublic = false,
+    wait = ms => new Promise(resolve => setTimeout(resolve, ms)),
     fetchImpl,
     log = console,
     tmpDir = tmpdir(),
@@ -344,7 +347,17 @@ export async function run(options = {}) {
   if (!token && !dryRun) throw new Error(`缺少 ${TOKEN_ENV}`);
   const registry = String(url).replace(/\/+$/, '');
   const out = makeLogger(log, token);
-  const fetchFn = () => fetchImpl ?? globalThis.fetch;
+  // The marketplace accepts 100 requests/minute per client. Leave headroom
+  // for other traffic and start each request timeout only after the wait.
+  let first = true;
+  const beforeRequest = async () => {
+    if (!first) await wait(800);
+    first = false;
+  };
+  const lookup = async slug => {
+    await beforeRequest();
+    return lookupRemote(slug, { url: registry, fetchImpl });
+  };
 
   const { candidates, unpublishable, broken } = scanPluginsDir(pluginsDir);
   if (broken.length) out.error(`::warning::package.json 解析失败，跳过：${broken.join(', ')}`);
@@ -371,14 +384,15 @@ export async function run(options = {}) {
   }
   const notFoundSlugs = wanted.filter((slug) => !selected.some((c) => c.slug === slug));
 
-  const remotes = await Promise.all(
-    selected.map((c) => lookupRemote(c.slug, { url: registry, fetchImpl: fetchFn() })),
-  );
+  const approved = new Map();
 
   const summary = {
     dryRun: Boolean(dryRun),
     wouldPublish: [],
     published: [],
+    pending: [],
+    verified: [],
+    unverified: [],
     skipped: [],
     unknown: [],
     failed: [],
@@ -387,10 +401,9 @@ export async function run(options = {}) {
     exitCode: 0,
   };
 
-  for (let i = 0; i < selected.length; i++) {
-    const candidate = selected[i];
-    const remote = remotes[i];
+  for (const candidate of selected) {
     const { slug } = candidate;
+    const remote = await lookup(slug);
     const { action, reason } = decide(candidate, remote);
 
     if (action === 'publish') {
@@ -417,12 +430,21 @@ export async function run(options = {}) {
       }
       out.log(`↑ ${slug}: ${reason}`);
       try {
+        await beforeRequest();
         const result = await publishOne(candidate, {
           url: registry,
           token,
-          fetchImpl: fetchFn(),
+          fetchImpl,
           tmpDir,
         });
+        if (verifyPublic) {
+          if (result.slug !== slug || result.version !== candidate.version ||
+              !['approved', 'pending'].includes(result.status)) {
+            throw new Error('发布回执中的插件、版本或审核状态与预期不符，请人工核对');
+          }
+          if (result.status === 'approved') approved.set(slug, candidate.version);
+          else summary.pending.push(slug + '@' + candidate.version);
+        }
         summary.published.push(
           `${slug}@${result.version || candidate.version}${result.status ? `(${result.status})` : ''}`,
         );
@@ -435,18 +457,50 @@ export async function run(options = {}) {
     }
   }
 
+  // Public detail responses may be cached for 60s or 300s. Only repeat
+  // anonymous GETs for stale entries. Never resubmit a release on a read error.
+  for (const delay of [0, 65_000, 245_000]) {
+    if (!approved.size) break;
+    if (delay) await wait(delay);
+    for (const [slug, version] of approved) {
+      const current = await lookup(slug);
+      if (current.ok && current.version === version) {
+        summary.verified.push(slug + '@' + version);
+        approved.delete(slug);
+      }
+    }
+  }
+  for (const [slug, version] of approved) {
+    summary.unverified.push(slug + '@' + version);
+    out.error('::error::市场未确认公开版本 ' + slug + '@' + version);
+  }
+
   // 单个上传失败也要在 Actions 里显示失败，汇总中保留已成功的版本。
   // 被市场拒绝（403）和别的失败一样算——原脚本把全 403 当成功，运行绿着什么都没发。
   // 另外两种也判失败：有插件的线上版本没查到（unknown），或 --only 点错了名字。
   const notPublished = summary.failed.length + summary.forbidden.length;
   if (
     notPublished > 0 ||
+    summary.unverified.length > 0 ||
     summary.unknown.length > 0 ||
     summary.notFound.length > 0
   ) {
     summary.exitCode = 1;
   }
 
+  if (verifyPublic) {
+    // Only validated slugs and versions belong in Actions annotations.
+    // Do not copy API errors or headers into the release report.
+    out.log(`::notice title=Marketplace release::dryRun=${summary.dryRun} checked=${selected.length} ` +
+      `planned=${summary.wouldPublish.length} submitted=${summary.published.length} ` +
+      `verified=${summary.verified.length} pending=${summary.pending.length} skipped=${summary.skipped.length} ` +
+      `failed=${summary.failed.length} forbidden=${summary.forbidden.length} unknown=${summary.unknown.length} ` +
+      `unverified=${summary.unverified.length} missing=${summary.notFound.length}`);
+    for (const key of dryRun ? ['wouldPublish'] : ['pending', 'verified', 'unverified']) {
+      const versions = summary[key].filter(item => /^[a-z0-9_-]+@\d+\.\d+\.\d+$/.test(item));
+      if (versions.length) out.log(`::notice title=Marketplace ${key}::${versions.join(', ')}`);
+    }
+  }
   const list = (items) => (items.length ? items.join(', ') : '（无）');
   out.log('');
   out.log('=== 插件上架汇总 ===');
@@ -509,6 +563,7 @@ export function resolveOptions(env, argv) {
     token: env[TOKEN_ENV],
     only: args.only.length ? args.only : parseOnly(env.XBROWSER_PUBLISH_ONLY),
     dryRun: args.dryRun || isTruthy(env.XBROWSER_PUBLISH_DRY_RUN),
+    verifyPublic: isTruthy(env.XBROWSER_VERIFY_PUBLICATION),
     help: args.help,
     error: args.error,
   };

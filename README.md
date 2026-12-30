@@ -85,3 +85,5 @@ node scripts/publish-plugins.mjs --only baidu --dry-run
 ```
 
 也可在 GitHub Actions 中手动运行 **Publish plugins to the marketplace**，用 `only` 限定逗号分隔的标识，勾选 `dry_run` 可只做预览。正式上传只在发布步骤使用仓库密钥 `XBROWSER_MARKETPLACE_TOKEN`。提交成功后以市场返回的审核状态为准，普通投稿通过审核后才会出现在公开列表中。
+
+查询、上传和回查之间至少间隔 800 毫秒，给市场每分钟 100 次的请求限额留出余量。工作流设置 `XBROWSER_VERIFY_PUBLICATION=1`，将待审核的版本记入 `pending`，对已通过审核的版本用匿名请求核对公开详情。若缓存尚未刷新，只重查详情，最长等待两轮缓存过期。最终仍不匹配的版本列入 `unverified`，任务以失败结束。先核对市场状态，避免重复上传。

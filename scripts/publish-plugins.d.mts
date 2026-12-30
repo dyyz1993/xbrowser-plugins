@@ -78,6 +78,10 @@ export interface RunOptions {
   only?: string[];
   /** Print what would be published without uploading. */
   dryRun?: boolean;
+  /** Require a matching receipt and verify publicly approved versions by GET. */
+  verifyPublic?: boolean;
+  /** Injected clock for simulating the rate and cache windows in tests. */
+  wait?: (ms: number) => Promise<void>;
   /** Injected for tests; defaults to the global fetch. */
   fetchImpl?: FetchLike;
   /** Injected for tests; defaults to console. */
@@ -92,6 +96,9 @@ export interface RunSummary {
   wouldPublish: string[];
   /** Uploaded successfully (`slug@version(status)`); always empty in dry-run. */
   published: string[];
+  pending: string[];
+  verified: string[];
+  unverified: string[];
   /** `slug@local（线上 remote）` for plugins not above the market version. */
   skipped: string[];
   /** `slug（reason）` for plugins whose market version could not be determined; never uploaded. */
