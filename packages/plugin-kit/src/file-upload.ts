@@ -1,18 +1,17 @@
 /**
  * 通用文件上传 helper（CDP 模式安全）
  *
- * 按 5 种 pattern 顺序尝试，详见 `skill/file-upload/SKILL.md`：
+ * 按 4 种方式 顺序尝试，详见 `skill/file-upload/SKILL.md`：
  *   1. filechooser 事件
  *   2. page.setInputFiles
  *   3. Locator.setInputFiles
  *   4. DataTransfer + change 事件
- *   5. 触发按钮文本匹配（兜底）
  *
  * 返回 { ok, method, tips } 而非抛异常，方便插件 handler 把它转成 fail()。
  */
 import * as fs from 'fs';
 import * as path from 'path';
-import type { Page } from 'playwright';
+import type { Page } from './types.js';
 
 export type UploadResult = {
   ok: boolean;
@@ -47,10 +46,9 @@ export async function uploadFile(
   }
 
   // 1. filechooser 事件（CDP 模式首选）
-  if (options.triggerButton) {
+  if (options.triggerButton && page.waitForEvent) {
     try {
-      const ctx = page.context();
-      const chooserPromise = ctx
+      const chooserPromise = page
         .waitForEvent('filechooser', { timeout })
         .catch(() => null);
       // 先点击触发按钮
@@ -67,9 +65,8 @@ export async function uploadFile(
 
   // 2. page.setInputFiles
   try {
-    const p = page as unknown as { setInputFiles?: (sel: string, files: string) => Promise<void> };
-    if (typeof p.setInputFiles === 'function') {
-      await p.setInputFiles(fileInputSel, absPath);
+    if (typeof page.setInputFiles === 'function') {
+      await page.setInputFiles(fileInputSel, absPath);
       return { ok: true, method: 'setInputFiles', tips };
     }
   } catch (e) {
@@ -80,9 +77,8 @@ export async function uploadFile(
   try {
     const locator = page.locator(fileInputSel).first();
     if ((await locator.count()) > 0) {
-      const loc = locator as unknown as { setInputFiles?: (f: string) => Promise<void> };
-      if (typeof loc.setInputFiles === 'function') {
-        await loc.setInputFiles(absPath);
+      if (typeof locator.setInputFiles === 'function') {
+        await locator.setInputFiles(absPath);
         return { ok: true, method: 'setInputFiles', tips };
       }
     }
@@ -92,31 +88,26 @@ export async function uploadFile(
 
   // 4. DataTransfer + change 事件（最终兜底）
   try {
-    await page.evaluate(
-      async ({ p }: { p: string }) => {
-        const inp = document.querySelector('input[type="file"]') as HTMLInputElement;
-        if (!inp) throw new Error('No file input found in DOM');
-        // 尝试 fetch（如果浏览器允许 file:// 访问）
-        let blob: Blob;
-        try {
-          blob = await (await fetch('file://' + p)).blob();
-        } catch {
-          // 构造一个空 blob 作为占位（让 React 框架知道有文件）
-          blob = new Blob([new Uint8Array(0)], { type: 'application/octet-stream' });
-        }
-        const dt = new DataTransfer();
-        dt.items.add(new File([blob], p.split('/').pop() || 'f', { type: blob.type }));
-        try {
-          inp.files = dt.files;
-        } catch {
-          // 一些 input 是 readOnly，忽略
-        }
-        inp.dispatchEvent(new Event('change', { bubbles: true }));
-        inp.dispatchEvent(new Event('input', { bubbles: true }));
+    // Page scripts cannot normally read file:// URLs. Send the selected file's
+    // bytes and verify the input, never report success for an empty placeholder.
+    const bytes = await fs.promises.readFile(absPath);
+    const attached = await page.evaluate(
+      ({ encoded, name, selector }: { encoded: string; name: string; selector: string }) => {
+        const input = document.querySelector<HTMLInputElement>(selector);
+        if (!input || input.type !== 'file') return false;
+        const content = Uint8Array.from(atob(encoded), char => char.charCodeAt(0));
+        const transfer = new DataTransfer();
+        transfer.items.add(new File([content], name, { type: 'application/octet-stream' }));
+        input.files = transfer.files;
+        const file = input.files?.[0];
+        if (!file || file.size !== content.byteLength || file.name !== name) return false;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        return true;
       },
-      { p: absPath },
+      { encoded: bytes.toString('base64'), name: path.basename(absPath), selector: fileInputSel },
     );
-    tips.push('已通过 DataTransfer 注入文件占位（如未上传请手动操作）');
+    if (!attached) throw new Error('File input did not accept the selected file');
     return { ok: true, method: 'DataTransfer', tips };
   } catch (e) {
     tips.push(`DataTransfer 失败: ${(e as Error).message}`);

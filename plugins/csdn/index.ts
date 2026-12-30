@@ -31,7 +31,7 @@ export default function (xcli: XCLIAPI): void {
     isLogin: async (ctx) => {
       // bridge 优先——发布走 bridge 通道时登录态在用户 Chrome 里
       const ctxAny = ctx as unknown as Record<string, unknown>;
-      const page = ctxAny.page as import('../types').Page;
+      const page = ctxAny.page as import('@xbrowser/plugin-kit/types').Page;
       return checkLoggedIn('csdn', 'https://mp.csdn.net/mp_blog/manage/article', async () => {
         if (!page) return true;
         try {

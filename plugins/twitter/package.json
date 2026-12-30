@@ -1,12 +1,8 @@
 {
-  "_marketplace": {
-    "slug": "twitter",
-    "url": "https://marketplace.xbrowser.dev"
-  },
   "author": "XBrowser Team",
   "dependencies": {
     "@xbrowser/plugin-kit": "^0.1.0",
-    "zod": "^3.24.0"
+    "zod": "^3.25.76"
   },
   "description": "X (Twitter) 数据采集 - XHR 拦截模式，含 views/bookmarks/媒体等丰富数据",
   "keywords": [
@@ -50,6 +46,15 @@
       "twitter",
       "social-media"
     ],
-    "version": "4.2.1"
+    "version": "4.2.1",
+    "permissions": [
+      "shell",
+      "env-secrets",
+      "filesystem-write",
+      "filesystem-read",
+      "network",
+      "clipboard"
+    ],
+    "requiresLogin": true
   }
 }

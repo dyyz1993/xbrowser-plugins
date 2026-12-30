@@ -1,134 +1,15 @@
 [
-  {
-    "name": "search",
-    "description": "搜索 X/Twitter 推文",
-    "loginRequired": "optional",
-    "parameters": [
-      { "name": "--query", "type": "string", "required": true, "description": "搜索关键词" }
-    ],
-    "examples": [{ "cmd": "xbrowser twitter search --query \"OpenAI\"", "description": "搜索 OpenAI 相关推文" }]
-  },
-  {
-    "name": "profile",
-    "description": "获取 X/Twitter 用户资料",
-    "loginRequired": "none",
-    "parameters": [
-      { "name": "--username", "type": "string", "required": true, "description": "用户名（不含 @）" }
-    ],
-    "examples": [{ "cmd": "xbrowser twitter profile --username \"elonmusk\"", "description": "获取 Elon Musk 资料" }]
-  },
-  {
-    "name": "timeline",
-    "description": "获取 X/Twitter 用户最新推文",
-    "loginRequired": "optional",
-    "parameters": [
-      { "name": "--username", "type": "string", "required": true, "description": "用户名（不含 @）" }
-    ],
-    "examples": [{ "cmd": "xbrowser twitter timeline --username \"elonmusk\"", "description": "获取 Elon Musk 最新推文" }]
-  },
-  {
-    "name": "replies",
-    "description": "获取推文回复",
-    "loginRequired": "optional",
-    "parameters": [
-      { "name": "--id", "type": "string", "required": true, "description": "推文 ID" }
-    ],
-    "examples": [{ "cmd": "xbrowser twitter replies --id \"123456789\"", "description": "获取推文回复" }]
-  },
-  {
-    "name": "liked",
-    "description": "获取用户点赞的推文",
-    "loginRequired": "optional",
-    "parameters": [
-      { "name": "--username", "type": "string", "required": true, "description": "用户名（不含 @）" }
-    ],
-    "examples": [{ "cmd": "xbrowser twitter liked --username \"elonmusk\"", "description": "获取 Elon Musk 点赞" }]
-  },
-  {
-    "name": "search-image",
-    "description": "搜索 Twitter/X 图片",
-    "loginRequired": "optional",
-    "parameters": [
-      { "name": "--query", "type": "string", "required": true, "description": "搜索关键词" }
-    ],
-    "examples": [{ "cmd": "xbrowser twitter search-image --query \"cat\"", "description": "搜索猫图片" }]
-  },
-  {
-    "name": "download",
-    "description": "下载 X/Twitter 推文里的视频（本机 yt-dlp 执行，不开浏览器、不需要登录态）",
-    "loginRequired": "none",
-    "parameters": [
-      { "name": "--url", "type": "string", "required": true, "description": "推文链接或推文 ID" },
-      { "name": "--output", "type": "string", "required": false, "description": "保存位置：文件路径或目录。默认 output/twitter/<推文ID>.mp4" },
-      { "name": "--proxy", "type": "string", "required": false, "description": "代理地址，例如 http://127.0.0.1:7890" },
-      { "name": "--ytdlp", "type": "string", "required": false, "description": "yt-dlp 可执行文件路径" },
-      { "name": "--timeout", "type": "number", "required": false, "description": "整体超时（毫秒），默认 300000" }
-    ],
-    "examples": [
-      { "cmd": "xbrowser twitter download --url https://x.com/user/status/123", "description": "下载推文视频到 output/twitter/" },
-      { "cmd": "xbrowser twitter download --url 123 --proxy http://127.0.0.1:7890", "description": "经代理下载" }
-    ]
-  },
-  {
-    "name": "post",
-    "description": "在 X/Twitter 发布推文，支持最多四张图片",
-    "loginRequired": "required",
-    "parameters": [
-      { "name": "--text", "type": "string", "required": true, "description": "推文内容（最多280字符）" },
-      { "name": "--image", "type": "string", "required": false, "description": "单张图片的绝对路径" },
-      { "name": "--images", "type": "string", "required": false, "description": "多张图片的绝对路径 CSV（最多4张）" }
-    ],
-    "examples": [{ "cmd": "xbrowser twitter post --text \"Hello World!\"", "description": "发布一条推文" }]
-  },
-  {
-    "name": "post-api",
-    "description": "通过 X API v2 发布推文，适合 CI 自动化",
-    "loginRequired": "required",
-    "parameters": [
-      { "name": "--text", "type": "string", "required": true, "description": "推文内容（最多280字符）" },
-      { "name": "--image", "type": "string", "required": false, "description": "单张图片绝对路径" }
-    ],
-    "examples": [{ "cmd": "xbrowser twitter post-api --text \"Release ready\"", "description": "发布版本推文" }]
-  },
-  {
-    "name": "reply",
-    "description": "回复指定推文，支持图片附件",
-    "loginRequired": "required",
-    "parameters": [
-      { "name": "--tweetUrl", "type": "string", "required": true, "description": "推文 URL" },
-      { "name": "--text", "type": "string", "required": true, "description": "回复内容" },
-      { "name": "--image", "type": "string", "required": false, "description": "单张图片的绝对路径" },
-      { "name": "--images", "type": "string", "required": false, "description": "多张图片的绝对路径 CSV（最多4张）" }
-    ],
-    "examples": [{ "cmd": "xbrowser twitter reply --tweetUrl \"https://x.com/user/status/123\" --text \"Great!\"", "description": "回复推文" }]
-  },
-  {
-    "name": "retweet",
-    "description": "转发或引用指定推文",
-    "loginRequired": "required",
-    "parameters": [
-      { "name": "--tweetUrl", "type": "string", "required": true, "description": "推文 URL" },
-      { "name": "--quote", "type": "boolean", "required": false, "description": "是否引用转发" },
-      { "name": "--quoteText", "type": "string", "required": false, "description": "引用转发时的文字" }
-    ],
-    "examples": [{ "cmd": "xbrowser twitter retweet --tweetUrl \"https://x.com/user/status/123\"", "description": "转发推文" }]
-  },
-  {
-    "name": "like",
-    "description": "点赞指定推文",
-    "loginRequired": "required",
-    "parameters": [
-      { "name": "--tweetUrl", "type": "string", "required": true, "description": "推文 URL" }
-    ],
-    "examples": [{ "cmd": "xbrowser twitter like --tweetUrl \"https://x.com/user/status/123\"", "description": "点赞推文" }]
-  },
-  {
-    "name": "delete",
-    "description": "按推文 ID 或 URL 删除自己的推文",
-    "loginRequired": "required",
-    "parameters": [
-      { "name": "--tweet", "type": "string", "required": true, "description": "推文 ID 或推文 URL" }
-    ],
-    "examples": [{ "cmd": "xbrowser twitter delete --tweet 1234567890", "description": "按 ID 删除推文" }]
-  }
+  {"name":"search","description":"搜索 X/Twitter 推文","loginRequired":"optional","parameters":[{"name":"--query","type":"string","required":true,"description":"搜索关键词"},{"name":"--limit","type":"number","required":false,"default":10}],"output":[{"name":"query","type":"string","required":true},{"name":"count","type":"number","required":true},{"name":"tweets","type":"Array<object>","required":true}],"examples":[{"cmd":"xbrowser twitter search --query \"OpenAI\"","description":"搜索 OpenAI 相关推文"}]},
+  {"name":"profile","description":"获取 X/Twitter 用户资料","loginRequired":"none","parameters":[{"name":"--username","type":"string","required":true,"description":"用户名（不含 @）"}],"output":[{"name":"name","type":"string","required":false},{"name":"screenName","type":"string","required":false},{"name":"description","type":"string","required":false},{"name":"bio","type":"string","required":false},{"name":"location","type":"string","required":false},{"name":"url","type":"string","required":false},{"name":"followersCount","type":"number","required":false},{"name":"followingCount","type":"number","required":false},{"name":"tweetCount","type":"number","required":false},{"name":"avatar","type":"string","required":false},{"name":"source","type":"string","required":false}],"examples":[{"cmd":"xbrowser twitter profile --username \"elonmusk\"","description":"获取 Elon Musk 资料"}]},
+  {"name":"timeline","description":"获取 X/Twitter 用户最新推文","loginRequired":"optional","parameters":[{"name":"--username","type":"string","required":true,"description":"用户名（不含 @）"},{"name":"--limit","type":"number","required":false,"default":5}],"output":[{"name":"username","type":"string","required":true},{"name":"count","type":"number","required":true},{"name":"tweets","type":"Array<object>","required":true},{"name":"source","type":"string","required":true}],"examples":[{"cmd":"xbrowser twitter timeline --username \"elonmusk\"","description":"获取 Elon Musk 最新推文"}]},
+  {"name":"replies","description":"获取推文回复","loginRequired":"optional","parameters":[{"name":"--id","type":"string","required":true,"description":"推文 ID"},{"name":"--limit","type":"number","required":false,"default":5}],"output":[{"name":"tweetId","type":"string","required":true},{"name":"count","type":"number","required":true},{"name":"replies","type":"Array<object>","required":true},{"name":"source","type":"string","required":true},{"name":"note","type":"string","required":false}],"examples":[{"cmd":"xbrowser twitter replies --id \"123456789\"","description":"获取推文回复"}]},
+  {"name":"liked","description":"获取用户点赞的推文","loginRequired":"optional","parameters":[{"name":"--username","type":"string","required":true,"description":"用户名（不含 @）"},{"name":"--limit","type":"number","required":false,"default":5}],"output":[{"name":"username","type":"string","required":true},{"name":"count","type":"number","required":true},{"name":"tweets","type":"Array<object>","required":true}],"examples":[{"cmd":"xbrowser twitter liked --username \"elonmusk\"","description":"获取 Elon Musk 点赞"}]},
+  {"name":"search-image","description":"搜索 Twitter/X 图片","loginRequired":"optional","parameters":[{"name":"--query","type":"string","required":true,"description":"搜索关键词"},{"name":"--limit","type":"number","required":false,"default":10},{"name":"--timeout","type":"number","required":false,"default":20000}],"output":[{"name":"query","type":"string","required":true},{"name":"engine","type":"string","required":true},{"name":"results","type":"Array<object>","required":true},{"name":"total","type":"number","required":true},{"name":"timestamp","type":"number","required":true}],"examples":[{"cmd":"xbrowser twitter search-image --query \"cat\"","description":"搜索猫图片"}]},
+  {"name":"download","description":"下载 X/Twitter 推文里的视频（本机 yt-dlp 执行，不开浏览器、不需要登录态）","loginRequired":"none","parameters":[{"name":"--url","type":"string","required":true,"description":"推文链接或推文 ID"},{"name":"--output","type":"string","required":false,"description":"保存位置：文件路径或目录。默认 output/twitter/<推文ID>.mp4"},{"name":"--proxy","type":"string","required":false,"description":"代理地址，例如 http://127.0.0.1:7890"},{"name":"--ytdlp","type":"string","required":false,"description":"yt-dlp 可执行文件路径"},{"name":"--timeout","type":"number","required":false,"description":"整体超时（毫秒），默认 300000","default":300000}],"output":[{"name":"tweetId","type":"string","required":true,"description":"推文 ID"},{"name":"url","type":"string","required":true,"description":"推文链接"},{"name":"file","type":"string","required":true,"description":"视频的本地路径"},{"name":"bytes","type":"number","required":true,"description":"文件字节数"},{"name":"width","type":"number | null","required":true,"description":"视频宽度"},{"name":"height","type":"number | null","required":true,"description":"视频高度"},{"name":"duration","type":"number","required":true,"description":"时长（秒）"},{"name":"title","type":"string","required":true,"description":"推文标题（作者 + 正文）"},{"name":"description","type":"string","required":true,"description":"推文正文"},{"name":"uploader","type":"string","required":true,"description":"作者显示名"},{"name":"uploaderId","type":"string","required":true,"description":"作者用户名"},{"name":"likeCount","type":"number","required":true,"description":"点赞数"},{"name":"repostCount","type":"number","required":true,"description":"转发数"},{"name":"replyCount","type":"number","required":true,"description":"评论数"},{"name":"viewCount","type":"number","required":true,"description":"播放数"},{"name":"uploadDate","type":"string | null","required":true,"description":"发布时间（ISO 8601）"},{"name":"thumbnail","type":"string","required":true,"description":"封面图地址"},{"name":"proxyUsed","type":"boolean","required":true,"description":"是否经代理下载"}],"examples":[{"cmd":"xbrowser twitter download --url https://x.com/user/status/123","description":"下载推文视频到 output/twitter/"},{"cmd":"xbrowser twitter download --url 123 --proxy http://127.0.0.1:7890","description":"经代理下载"}]},
+  {"name":"post","description":"在 X/Twitter 发布推文，支持最多四张图片","loginRequired":"required","parameters":[{"name":"--text","type":"string","required":true,"description":"推文内容（最多280字符）"},{"name":"--image","type":"string","required":false,"description":"单张图片的绝对路径"},{"name":"--images","type":"string","required":false,"description":"多张图片的绝对路径 CSV（最多4张）"}],"output":[{"name":"posted","type":"boolean","required":true},{"name":"text","type":"string","required":true},{"name":"usedPaste","type":"boolean","required":true},{"name":"uploadMethod","type":"none | paste | setInputFiles | paste-then-setInputFiles","required":true},{"name":"attachments","type":"Array<string>","required":true},{"name":"imageCount","type":"number","required":true}],"examples":[{"cmd":"xbrowser twitter post --text \"Hello World!\"","description":"发布一条推文"}]},
+  {"name":"post-api","description":"通过 X API v2 发布推文，适合 CI 自动化","loginRequired":"required","parameters":[{"name":"--text","type":"string","required":true,"description":"推文内容（最多280字符）"},{"name":"--image","type":"string","required":false,"description":"单张图片绝对路径"}],"output":[{"name":"posted","type":"boolean","required":true},{"name":"id","type":"string","required":true},{"name":"text","type":"string","required":true}],"examples":[{"cmd":"xbrowser twitter post-api --text \"Release ready\"","description":"发布版本推文"}]},
+  {"name":"reply","description":"回复指定推文，支持图片附件","loginRequired":"required","parameters":[{"name":"--tweet-url","type":"string","required":true,"description":"推文 URL"},{"name":"--text","type":"string","required":true,"description":"回复内容"},{"name":"--image","type":"string","required":false,"description":"单张图片的绝对路径"},{"name":"--images","type":"string","required":false,"description":"多张图片的绝对路径 CSV（最多4张）"}],"output":[{"name":"replied","type":"boolean","required":true},{"name":"text","type":"string","required":true},{"name":"usedPaste","type":"boolean","required":true},{"name":"uploadMethod","type":"none | paste | setInputFiles | paste-then-setInputFiles","required":true},{"name":"attachments","type":"Array<string>","required":true},{"name":"imageCount","type":"number","required":true}],"examples":[{"cmd":"xbrowser twitter reply --tweet-url \"https://x.com/user/status/123\" --text \"Great!\"","description":"回复推文"}]},
+  {"name":"retweet","description":"转发或引用指定推文","loginRequired":"required","parameters":[{"name":"--tweet-url","type":"string","required":true,"description":"推文 URL"},{"name":"--quote","type":"boolean","required":false,"description":"是否引用转发","default":false},{"name":"--quote-text","type":"string","required":false,"description":"引用转发时的文字"}],"output":[{"name":"retweeted","type":"boolean","required":true}],"examples":[{"cmd":"xbrowser twitter retweet --tweet-url \"https://x.com/user/status/123\"","description":"转发推文"}]},
+  {"name":"like","description":"点赞指定推文","loginRequired":"required","parameters":[{"name":"--tweet-url","type":"string","required":true,"description":"推文 URL"}],"output":[{"name":"liked","type":"boolean","required":true}],"examples":[{"cmd":"xbrowser twitter like --tweet-url \"https://x.com/user/status/123\"","description":"点赞推文"}]},
+  {"name":"delete","description":"按推文 ID 或 URL 删除自己的推文","loginRequired":"required","parameters":[{"name":"--tweet","type":"string","required":true,"description":"推文 ID 或推文 URL"}],"output":[{"name":"deleted","type":"boolean","required":true},{"name":"tweetId","type":"string","required":true}],"examples":[{"cmd":"xbrowser twitter delete --tweet 1234567890","description":"按 ID 删除推文"}]}
 ]

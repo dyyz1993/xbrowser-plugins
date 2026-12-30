@@ -1,0 +1,3 @@
+[
+  {"name":"search","description":"搜索微信读书图书","parameters":[{"name":"--query","type":"string","required":true,"description":"搜索关键词"},{"name":"--limit","type":"number","required":false,"description":"返回数量","default":20}],"loginRequired":"none","output":[{"name":"[].rank","type":"number","required":true},{"name":"[].bookId","type":"string","required":true},{"name":"[].title","type":"string","required":true},{"name":"[].author","type":"string","required":true},{"name":"[].intro","type":"string","required":true},{"name":"[].cover","type":"string","required":true},{"name":"[].category","type":"string","required":true},{"name":"[].url","type":"string","required":true}],"examples":[{"cmd":"xbrowser weread search --query \"中国建筑史\" --limit 5","description":"微信读书用法示例"}]}
+]

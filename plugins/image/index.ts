@@ -1,3 +1,4 @@
+import type {} from '@xbrowser/plugin-kit/types';
 import type { XCLIAPI, CommandContext } from '@dyyz1993/xcli-core';
 import { ok } from '@dyyz1993/xcli-core';
 import { z } from 'zod/v4';
@@ -140,169 +141,138 @@ export default function (xcli: XCLIAPI): void {
     }),
     result: z.object({ query: z.string(), engines: z.array(z.string()), results: z.array(z.object({ title: z.string(), thumbnailUrl: z.string(), sourceUrl: z.string(), originalUrl: z.string(), width: z.number(), height: z.number(), fileSize: z.string().optional(), format: z.string().optional(), sourceSite: z.string() })), total: z.number(), download: z.object({ downloaded: z.number(), failed: z.number(), files: z.array(z.string()) }).optional(), errors: z.array(z.object({ engine: z.string(), error: z.string() })).optional(), timestamp: z.number(), content: z.string().optional() }).passthrough(),
     handler: async (params, ctx) => {
-      const { launch } = await import('../../../src/cdp-driver/index.js');
-
+      if (!ctx.page) throw new Error('image requires a browser session');
+      // The CLI owns the browser. Each engine owns only the tab it opens below.
+      const context = ctx.page.context();
       const getSite = (name: string) => xcli.createSite({ name, url: '' });
-
       const isCDP = !!ctx.cdpEndpoint;
-      let browser: import('../types').Browser;
-      let context: import('../types').BrowserContext;
+      const errors: Array<{ engine: string; error: string }> = [];
+      const allResults: ImageSearchResult[] = [];
 
-      if (isCDP) {
-        const result = await launch({ cdpEndpoint: ctx.cdpEndpoint as string });
-        browser = result.browser as unknown as import('@xbrowser/plugin-kit/types').Browser;
-        context = (result.browser.contexts()[0] || await result.browser.newContext()) as unknown as import('@xbrowser/plugin-kit/types').BrowserContext;
+      let enginesToUse: string[];
+      if (params.engine) {
+        enginesToUse = [params.engine];
+      } else if (isCDP) {
+        enginesToUse = DEFAULT_CDP_ENGINES;
       } else {
-        const result = await launch({ headless: true });
-        browser = result.browser as unknown as import('@xbrowser/plugin-kit/types').Browser;
-        context = await browser.newContext() as unknown as import('@xbrowser/plugin-kit/types').BrowserContext;
+        enginesToUse = DEFAULT_HEADLESS_ENGINES;
       }
 
-      try {
-        const errors: Array<{ engine: string; error: string }> = [];
-        const allResults: ImageSearchResult[] = [];
+      const settled = await Promise.allSettled(
+        enginesToUse.map(async (engineKey, idx) => {
+          if (idx > 0) await new Promise(r => setTimeout(r, 300 * idx));
 
-        let enginesToUse: string[];
-        if (params.engine) {
-          enginesToUse = [params.engine];
-        } else if (isCDP) {
-          enginesToUse = DEFAULT_CDP_ENGINES;
-        } else {
-          enginesToUse = DEFAULT_HEADLESS_ENGINES;
-        }
+          const engineConfig = IMAGE_ENGINES[engineKey];
+          if (!engineConfig) {
+            throw new Error(`Unknown engine: ${engineKey}. Available: ${Object.keys(IMAGE_ENGINES).join(', ')}`);
+          }
 
-        const settled = await Promise.allSettled(
-          enginesToUse.map(async (engineKey, idx) => {
-            if (idx > 0) await new Promise(r => setTimeout(r, 300 * idx));
+          const pluginSite = getSite(engineConfig.plugin);
+          if (!pluginSite.getCommand(engineConfig.command)) {
+            throw new Error(`Plugin "${engineConfig.plugin}" not loaded. Install it first: xbrowser plugin install ${engineConfig.plugin}`);
+          }
 
-            const engineConfig = IMAGE_ENGINES[engineKey];
-            if (!engineConfig) {
-              throw new Error(`Unknown engine: ${engineKey}. Available: ${Object.keys(IMAGE_ENGINES).join(', ')}`);
-            }
+          const cmd = pluginSite.getCommand(engineConfig.command);
+          if (!cmd) {
+            throw new Error(`Command "${engineConfig.command}" not found in plugin "${engineConfig.plugin}"`);
+          }
 
-            const pluginSite = getSite(engineConfig.plugin);
-            if (!pluginSite.getCommand(engineConfig.command)) {
-              throw new Error(`Plugin "${engineConfig.plugin}" not loaded. Install it first: xbrowser plugin install ${engineConfig.plugin}`);
-            }
+          const page = await context.newPage();
+          try {
+            const pluginCtx: CommandContext = { ...ctx, page, site: pluginSite };
 
-            const cmd = pluginSite.getCommand(engineConfig.command);
-            if (!cmd) {
-              throw new Error(`Command "${engineConfig.command}" not found in plugin "${engineConfig.plugin}"`);
-            }
-
-            const page = await context.newPage();
-            try {
-              const pluginCtx = {
-                ...ctx,
+            const result = await cmd.handler(
+              {
+                query: params.query,
+                limit: params.limit,
+                size: params.size,
+                color: params.color,
+                type: params.type,
                 page,
-                args: [],
-                options: {},
-                cwd: process.cwd(),
-                storage: {
-                  get: async () => null,
-                  set: async () => {},
-                  delete: async () => {},
-                  clear: async () => {},
-                  keys: async () => [],
-                },
-                output: { mode: 'json' as const, showTips: false, color: false, emoji: false },
-              };
+                timeout: params.timeout,
+              },
+              pluginCtx
+            ) as { data: ImageSearchResult; tips?: string[] };
 
-              const result = await cmd.handler(
-                {
-                  query: params.query,
-                  limit: params.limit,
-                  size: params.size,
-                  color: params.color,
-                  type: params.type,
-                  page,
-                  timeout: params.timeout,
-                },
-                pluginCtx as unknown as CommandContext
-              ) as { data: ImageSearchResult; tips?: string[] };
-
-              if (result?.data) {
-                return result.data;
-              }
-              throw new Error('Plugin returned no data');
-            } finally {
-              await page.close().catch(() => {});
+            if (result?.data) {
+              return result.data;
             }
-          })
-        );
-
-        for (let i = 0; i < settled.length; i++) {
-          const r = settled[i];
-          if (r.status === 'fulfilled') {
-            allResults.push(r.value);
-          } else {
-            errors.push({
-              engine: enginesToUse[i],
-              error: r.reason instanceof Error ? r.reason.message : String(r.reason),
-            });
+            throw new Error('Plugin returned no data');
+          } finally {
+            await page.close().catch(() => {});
           }
+        })
+      );
+
+      for (let i = 0; i < settled.length; i++) {
+        const r = settled[i];
+        if (r.status === 'fulfilled') {
+          allResults.push(r.value);
+        } else {
+          errors.push({
+            engine: enginesToUse[i],
+            error: r.reason instanceof Error ? r.reason.message : String(r.reason),
+          });
         }
-
-        const merged: ImageResult[] = [];
-        const seen = new Set<string>();
-        for (const sr of allResults) {
-          for (const img of sr.results) {
-            const key = img.originalUrl || img.thumbnailUrl;
-            if (!seen.has(key)) {
-              seen.add(key);
-              merged.push(img);
-            }
-          }
-        }
-
-        const finalResults = merged.slice(0, params.limit * enginesToUse.length);
-
-        let downloadInfo: { downloaded: number; failed: number; files: string[] } | undefined;
-        if (params.download && finalResults.length > 0) {
-          downloadInfo = await downloadImages(finalResults, params.downloadDir!, params.concurrency);
-        }
-
-        const result = {
-          query: params.query,
-          engines: allResults.map(r => r.engine),
-          results: finalResults,
-          total: finalResults.length,
-          download: downloadInfo,
-          errors: errors.length > 0 ? errors : undefined,
-          timestamp: Date.now(),
-        };
-
-        if (params.format === 'markdown') {
-          const lines = [`## Image Search: ${params.query}`, `_Engines: ${result.engines.join(', ')} | Total: ${result.total}_`, ''];
-          for (const img of result.results) {
-            lines.push(`### [${img.title}](${img.sourceUrl})`);
-            lines.push(`![${img.title}](${img.thumbnailUrl})`);
-            lines.push(`- Size: ${img.width}x${img.height}${img.fileSize ? ` | File: ${img.fileSize}` : ''}`);
-            lines.push(`- Source: ${img.sourceSite} | [Original](${img.originalUrl})`);
-            lines.push('');
-          }
-          if (result.download) {
-            lines.push(`---\n_Downloaded: ${result.download.downloaded} | Failed: ${result.download.failed}_`);
-          }
-          return ok({ ...result, content: lines.join('\n') });
-        }
-
-        if (params.format === 'text') {
-          const lines = [`Image Search: ${params.query} (${result.engines.join(', ')}, Total: ${result.total})`, ''];
-          for (const img of result.results) {
-            lines.push(`${img.title}`);
-            lines.push(`  Thumbnail: ${img.thumbnailUrl}`);
-            lines.push(`  Original:  ${img.originalUrl}`);
-            lines.push(`  Size: ${img.width}x${img.height} | Source: ${img.sourceSite}`);
-            lines.push('');
-          }
-          return ok({ ...result, content: lines.join('\n') });
-        }
-
-        return ok(result);
-      } finally {
-        await browser.close().catch(() => {});
       }
+
+      const merged: ImageResult[] = [];
+      const seen = new Set<string>();
+      for (const sr of allResults) {
+        for (const img of sr.results) {
+          const key = img.originalUrl || img.thumbnailUrl;
+          if (!seen.has(key)) {
+            seen.add(key);
+            merged.push(img);
+          }
+        }
+      }
+
+      const finalResults = merged.slice(0, params.limit * enginesToUse.length);
+
+      let downloadInfo: { downloaded: number; failed: number; files: string[] } | undefined;
+      if (params.download && finalResults.length > 0) {
+        downloadInfo = await downloadImages(finalResults, params.downloadDir!, params.concurrency);
+      }
+
+      const result = {
+        query: params.query,
+        engines: allResults.map(r => r.engine),
+        results: finalResults,
+        total: finalResults.length,
+        download: downloadInfo,
+        errors: errors.length > 0 ? errors : undefined,
+        timestamp: Date.now(),
+      };
+
+      if (params.format === 'markdown') {
+        const lines = [`## Image Search: ${params.query}`, `_Engines: ${result.engines.join(', ')} | Total: ${result.total}_`, ''];
+        for (const img of result.results) {
+          lines.push(`### [${img.title}](${img.sourceUrl})`);
+          lines.push(`![${img.title}](${img.thumbnailUrl})`);
+          lines.push(`- Size: ${img.width}x${img.height}${img.fileSize ? ` | File: ${img.fileSize}` : ''}`);
+          lines.push(`- Source: ${img.sourceSite} | [Original](${img.originalUrl})`);
+          lines.push('');
+        }
+        if (result.download) {
+          lines.push(`---\n_Downloaded: ${result.download.downloaded} | Failed: ${result.download.failed}_`);
+        }
+        return ok({ ...result, content: lines.join('\n') });
+      }
+
+      if (params.format === 'text') {
+        const lines = [`Image Search: ${params.query} (${result.engines.join(', ')}, Total: ${result.total})`, ''];
+        for (const img of result.results) {
+          lines.push(`${img.title}`);
+          lines.push(`  Thumbnail: ${img.thumbnailUrl}`);
+          lines.push(`  Original:  ${img.originalUrl}`);
+          lines.push(`  Size: ${img.width}x${img.height} | Source: ${img.sourceSite}`);
+          lines.push('');
+        }
+        return ok({ ...result, content: lines.join('\n') });
+      }
+
+      return ok(result);
     },
   });
 }

@@ -4,40 +4,41 @@
 
 XBrowser Steam插件用于Steam 游戏评论抓取 — 通过 Review API 批量获取所有语言评论。
 
-## 安装方式
+## 安装
 
-### 前置要求
-- Node.js >= 18.0.0
-- Chrome 浏览器（推荐最新版本）
+使用 Node.js 20.18.1 及以上版本和 [xbrowser CLI](https://docs.xbrowser.dev/guide/getting-started)。网页操作还需要 Chrome 或 Chromium。在本仓库安装工作区依赖后，进入 `plugins/steam` 目录检查源码和访问权限。
 
-### CDP 连接
-```bash
-# macOS
-/Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome --remote-debugging-port=9221
-
-# 使用 --cdp 连接
-xbrowser --cdp 9221 steam <command>
+```sh
+xbrowser plugin validate . --publish --json
+xbrowser plugin inspect . --json
 ```
 
-本插件无需登录即可使用。
+确认来源与依赖可信后，运行 `xbrowser plugin install .`。安装会加载代码。也可[从市场安装已审核的版本](https://docs.xbrowser.dev/plugins/using-plugins)。
 
-## 命令列表
+<!-- xbrowser:commands -->
+插件默认无需登录，具体功能仍可能依赖站点授权。
+作者声明的权限包括 `network`。
 
-| 命令 | 功能 |
-| --- | --- |
-| `reviews` | 抓取 Steam 游戏的全部评论（cursor 分页，100/页） |
+## 命令
 
-## 使用示例
+| 名称 | 作用 | 必填参数 | 登录 |
+| --- | --- | --- | --- |
+| `reviews` | 抓取 Steam 游戏的全部评论（cursor 分页，100/页） | `--app-id` | 未单独声明 |
 
-```bash
-xbrowser --cdp 9221 steam reviews
+## 查看用法
+
+安装后可查看参数和返回字段。以下命令只显示说明。
+
+```sh
+xbrowser plugin schema steam --json
+xbrowser steam reviews --help
 ```
+<!-- /xbrowser:commands -->
 
 ## 注意事项
 
-1. 本插件无需登录即可使用
-2. 避免频繁请求，防止触发反爬
-3. 仅用于学习研究，不得用于商业用途
+1. 遵守站点规则、授权范围与请求频率限制
+2. 仅用于学习研究，不得用于商业用途
 
 ## 许可证
 

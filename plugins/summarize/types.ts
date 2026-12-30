@@ -34,9 +34,14 @@ export interface UserAction {
   y?: number;
   scrollX?: number;
   scrollY?: number;
+  resize?: { width: number; height: number };
+  clipboard?: { operation: 'copy' | 'paste' | 'cut'; textPreview?: string };
+  touch?: { touchType: 'start' | 'move' | 'end'; touches: Array<{ x: number; y: number }> };
+  focus?: { focusType: 'focus' | 'blur' };
+  visibility?: { state: 'visible' | 'hidden' };
   files?: { names: string[]; count: number; isMultiple: boolean };
   clickContext?: {
-    appeared: Array<{ tag: string; selector?: string; role?: string; text: string }>;
+    appeared: Array<{ tag: string; selector?: string; role?: string; text: string; items?: Array<{ text: string; selector?: string; disabled?: boolean }> }>;
     disappeared: unknown[];
     stateChanges: unknown[];
   };

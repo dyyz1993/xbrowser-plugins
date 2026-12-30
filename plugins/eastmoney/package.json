@@ -1,13 +1,17 @@
 {
   "name": "xbrowser-plugin-eastmoney",
   "version": "1.0.0",
+  "license": "(MIT AND Apache-2.0)",
   "main": "index.ts",
   "type": "module",
+  "devDependencies": {
+    "@xbrowser/plugin-kit": "^0.1.2"
+  },
   "dependencies": {
-    "zod": "^3.24.0"
+    "zod": "^3.25.76"
   },
   "peerDependencies": {
-    "@dyyz1993/xcli-core": ">=1.0.0"
+    "@dyyz1993/xcli-core": "^0.23.0"
   },
   "xbrowser": {
     "name": "eastmoney",
@@ -20,6 +24,10 @@
     "commands": [
       "stock",
       "news"
+    ],
+    "sites": [
+      "https://www.eastmoney.com"
     ]
-  }
+  },
+  "description": "东方财富 - 股票行情、财经数据"
 }

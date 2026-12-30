@@ -1,12 +1,8 @@
 {
-  "_marketplace": {
-    "slug": "weibo",
-    "url": "https://marketplace.xbrowser.dev"
-  },
   "author": "dyyz1993",
   "dependencies": {
     "@xbrowser/plugin-kit": "^0.1.0",
-    "zod": "^3.24.0"
+    "zod": "^3.25.76"
   },
   "description": "微博 - 社交媒体发布与图片搜索",
   "keywords": [
@@ -18,7 +14,7 @@
   "main": "index.ts",
   "name": "xbrowser-plugin-weibo",
   "peerDependencies": {
-    "@dyyz1993/xcli-core": ">=1.0.0"
+    "@dyyz1993/xcli-core": "^0.23.0"
   },
   "type": "module",
   "version": "3.1.2",
@@ -33,7 +29,9 @@
     "name": "weibo",
     "requiresLogin": true,
     "site": "https://weibo.com",
-    "sites": [],
+    "sites": [
+      "https://weibo.com"
+    ],
     "slug": "weibo",
     "tags": [
       "weibo"

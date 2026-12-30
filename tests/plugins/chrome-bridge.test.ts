@@ -69,11 +69,11 @@ describe('chrome-bridge plugin', () => {
     (globalThis as unknown as { __fsRead: string }).__fsRead = 'THROW';
   });
 
-  it('registers all seven commands', () => {
+  it('registers the built-in commands, including janitor', () => {
     const { site, xcli } = makeMock();
     chromeBridge(xcli as never);
     expect(xcli.createSite).toHaveBeenCalledWith(expect.objectContaining({ name: 'chrome-bridge' }));
-    for (const name of ['serve', 'status', 'revive', 'exec', 'cdp', 'task', 'open', 'acceptance']) {
+    for (const name of ['serve', 'status', 'janitor', 'revive', 'exec', 'cdp', 'task', 'open', 'acceptance']) {
       expect(site.command).toHaveBeenCalledWith(name, expect.anything());
     }
   });
@@ -270,7 +270,7 @@ describe('chrome-bridge plugin', () => {
     expect(body.args.task).toBe('帮填表单');
   });
 
-  it('finish closes self-built tabs and reports ungrouped user tabs', async () => {
+  it('finish --all closes self-built tabs and reports ungrouped user tabs', async () => {
     const fetchMock = vi.fn((_url: unknown, _init?: unknown): Promise<{ json(): Promise<unknown> }> => Promise.resolve({
       json: () => Promise.resolve({ ok: true, data: { closed: 2, ungrouped: 1 } }),
     }));
@@ -278,7 +278,7 @@ describe('chrome-bridge plugin', () => {
     const { site, xcli } = makeMock();
     chromeBridge(xcli as never);
     const handler = getCmd(site, 'finish');
-    const r = JSON.stringify(await handler({}, {}));
+    const r = JSON.stringify(await handler({ all: true }, {}));
     expect(r).toContain('"closed":2');
     expect(r).toContain('"ungrouped":1');
     const body = JSON.parse((fetchMock.mock.calls[0][1] as { body: string }).body) as { cmd: string };
@@ -300,7 +300,7 @@ describe('chrome-bridge plugin', () => {
 
     for (const call of fetchMock.mock.calls) {
       expect(String(call[0])).not.toContain('client=0');
-      expect(String(call[0])).toBe('http://127.0.0.1:9347/exec');
+      expect(String(call[0])).toBe((process.env.XBROWSER_BRIDGE_HTTP || 'http://127.0.0.1:9347') + '/exec');
     }
     expect(fetchMock).toHaveBeenCalledTimes(4);
   });

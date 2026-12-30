@@ -8,9 +8,13 @@
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
+    "check:contracts": "node scripts/check-contracts.mjs",
+    "docs:commands": "node scripts/check-contracts.mjs --write",
+    "typecheck:plugins": "node scripts/check-entrypoints.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "devDependencies": {
+    "@types/node": "^22.0.0",
     "@dyyz1993/xcli-core": "^0.23.0",
     "@mixmark-io/domino": "^2.0.3",
     "@xbrowser/plugin-kit": "workspace:*",
@@ -19,6 +23,6 @@
     "typescript": "^5.9.0",
     "vitest": "^3.0.0",
     "ws": "^8.18.0",
-    "zod": "^3.24.0"
+    "zod": "^3.25.76"
   }
 }

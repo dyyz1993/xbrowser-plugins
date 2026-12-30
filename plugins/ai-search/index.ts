@@ -196,7 +196,7 @@ const EXCLUDE_DOMAINS = new Set([
   'baidu.com', 'www.baidu.com',
 ]);
 
-type Page = import('../types').Page;
+type Page = import('@xbrowser/plugin-kit/types').Page;
 
 interface EngineConfig {
   key: string;
@@ -449,22 +449,6 @@ async function extractSourcesFromDOM(page: Page, config: EngineConfig): Promise<
   return [...new Set(links)];
 }
 
-async function createBrowserContext(cdpEndpoint?: string): Promise<{ browser: import('../types').Browser; context: import('../types').BrowserContext }> {
-  const { launch } = await import('../../../src/cdp-driver/index.js');
-  let browser: import('../types').Browser;
-  let context: import('../types').BrowserContext;
-  if (cdpEndpoint) {
-    const result = await launch({ cdpEndpoint });
-    browser = result.browser as unknown as import('@xbrowser/plugin-kit/types').Browser;
-    context = (result.browser.contexts()[0] || await result.browser.newContext()) as unknown as import('@xbrowser/plugin-kit/types').BrowserContext;
-  } else {
-    const result = await launch({ headless: true });
-    browser = result.browser as unknown as import('@xbrowser/plugin-kit/types').Browser;
-    context = await browser.newContext({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36', viewport: { width: 1920, height: 1080 } });
-  }
-  return { browser, context };
-}
-
 type SingleEngineParams = {
   query: string;
   engine?: string;
@@ -484,7 +468,7 @@ async function executeSingleEngineOnPage(page: Page, config: EngineConfig, param
   if (loginStatus === 'logged_out') throw new Error(`[${config.name}] 未登录。请先用 xbrowser open ${config.url} 并手动登录，然后再使用 ai-search。`);
   const internetSearchInfo = await detectInternetSearch(page, config);
   const interceptedUrls: string[] = [];
-  const responseListener = async (response: import('../types').Response) => {
+  const responseListener = async (response: import('@xbrowser/plugin-kit/types').Response) => {
     const respUrl = response.url();
     const contentType = response.headers()['content-type'] || '';
     const isJsonOrStream = contentType.includes('text/event-stream') || contentType.includes('application/json');
@@ -517,28 +501,37 @@ async function executeSingleEngineOnPage(page: Page, config: EngineConfig, param
   return ok(aiSearchResult);
 }
 
-async function handleSingleEngine(params: SingleEngineParams, cdpEndpoint?: string): Promise<ReturnType<typeof ok>> {
-  const { context } = await createBrowserContext(cdpEndpoint);
-  const page = await context.newPage();
+async function handleSingleEngine(params: SingleEngineParams, session: Page): Promise<ReturnType<typeof ok>> {
   const engineKey = params.engine || 'deepseek';
   const config = getEngineConfig(engineKey);
   if (!config) { throw new Error(`Unknown AI engine: ${params.engine}. Available: ${ALL_ENGINE_KEYS.join(', ')}`); }
-  // Note: browser is NOT closed — it's a shared CDP session managed by xbrowser.
-  // Closing it would break subsequent commands in the same session.
-  return await executeSingleEngineOnPage(page, config, params);
+  const page = await session.context().newPage();
+  try {
+    return await executeSingleEngineOnPage(page, config, params);
+  } finally {
+    await page.close().catch(() => {});
+  }
 }
 
-async function handleAllEngines(params: SingleEngineParams & { all: boolean }, cdpEndpoint?: string): Promise<ReturnType<typeof ok>> {
+async function handleAllEngines(params: SingleEngineParams & { all: boolean }, session: Page): Promise<ReturnType<typeof ok>> {
   const perEngineResults = new Map<string, { success: boolean; result?: AISearchResult; error?: string; duration?: string }>();
   for (const engineKey of ALL_ENGINE_KEYS) {
     const config = getEngineConfig(engineKey);
     if (!config) continue;
-    console.log(`[ai-search --all] 正在搜索 ${config.name} (${engineKey})...`);
-    const { context } = await createBrowserContext(cdpEndpoint);
-    const page = await context.newPage();
-    try { const result = await executeSingleEngineOnPage(page, config, params); const data = result.data as AISearchResult; perEngineResults.set(engineKey, { success: true, result: data, duration: data.duration }); console.log(`[ai-search --all] ✅ ${config.name}: ${data.total} results`); } catch (e) { const msg = e instanceof Error ? e.message : String(e); perEngineResults.set(engineKey, { success: false, error: msg }); console.log(`[ai-search --all] ❌ ${config.name}: ${msg.slice(0, 100)}`); }
-    // Note: browser NOT closed — shared CDP session
-    if (engineKey !== ALL_ENGINE_KEYS[ALL_ENGINE_KEYS.length - 1]) { console.log('[ai-search --all] 等待 3 秒后继续下一个引擎...'); await new Promise(resolve => setTimeout(resolve, 3000)); }
+    let page: Page | undefined;
+    try {
+      page = await session.context().newPage();
+      const result = await executeSingleEngineOnPage(page, config, params);
+      const data = result.data as AISearchResult;
+      perEngineResults.set(engineKey, { success: true, result: data, duration: data.duration });
+    } catch (e) {
+      perEngineResults.set(engineKey, { success: false, error: e instanceof Error ? e.message : String(e) });
+    } finally {
+      await page?.close().catch(() => {});
+    }
+    if (engineKey !== ALL_ENGINE_KEYS[ALL_ENGINE_KEYS.length - 1]) {
+      await new Promise(resolve => setTimeout(resolve, 3000));
+    }
   }
   const aggregated = aggregateAllResults(perEngineResults, params.query);
   return formatAggregatedResult(aggregated, params.format || 'markdown');
@@ -595,9 +588,9 @@ export default function (xcli: XCLIAPI): void {
       const query = params.prompt || params.query;
       if (!query) throw new Error('请提供搜索关键词（--query 或 --prompt）');
       if (params.all && params.engine) throw new Error('--all 与 --engine 互斥，不能同时指定');
-      const cdpEndpoint = (ctx as unknown as Record<string, unknown>).cdpEndpoint as string | undefined;
-      if (params.all) return await handleAllEngines({ ...params, query, all: true }, cdpEndpoint);
-      return await handleSingleEngine({ ...params, query }, cdpEndpoint);
+      if (!ctx.page) throw new Error('ai-search requires a browser session');
+      if (params.all) return await handleAllEngines({ ...params, query, all: true }, ctx.page);
+      return await handleSingleEngine({ ...params, query }, ctx.page);
     },
   });
 }

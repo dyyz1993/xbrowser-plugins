@@ -1,22 +1,19 @@
 {
-  "_marketplace": {
-    "slug": "seo",
-    "url": "https://marketplace.xbrowser.dev"
-  },
   "dependencies": {
     "@xbrowser/plugin-kit": "^0.1.0",
     "imapflow": "^1.0.0",
-    "zod": "^3.24.0"
+    "zod": "^3.25.76"
   },
   "description": "搜索引擎提交工具 + 57 个外链平台提交入口 — sitemap ping / IndexNow / SEO 检查 / 页面分析 / 外链提交",
   "keywords": [
     "xbrowser",
     "xbrowser-plugin"
   ],
+  "license": "MIT",
   "main": "index.ts",
   "name": "xbrowser-plugin-seo",
   "peerDependencies": {
-    "@dyyz1993/xcli-core": ">=1.0.0"
+    "@dyyz1993/xcli-core": "^0.23.0"
   },
   "type": "module",
   "version": "6.0.2",
@@ -50,6 +47,13 @@
     "tags": [
       "seo"
     ],
-    "version": "6.0.2"
+    "version": "6.0.2",
+    "permissions": [
+      "shell",
+      "filesystem-write",
+      "filesystem-read",
+      "network"
+    ],
+    "requiresLogin": true
   }
 }

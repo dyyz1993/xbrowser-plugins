@@ -41,6 +41,7 @@ export interface ElementHandleLike {
 }
 
 export interface Locator extends ElementHandleLike {
+  setInputFiles?(path: string): Promise<void>;
   first(): Locator;
   last(): Locator;
   nth(index: number): Locator;
@@ -92,6 +93,7 @@ export interface Page {
   evaluate<T = unknown>(fn: string): Promise<T>;
   evaluateHandle<T = unknown>(fn: string | ((...args: never[]) => unknown), ...args: unknown[]): Promise<T>;
   waitForTimeout(ms: number): Promise<void>;
+  waitForEvent?(event: 'filechooser', options: { timeout: number }): Promise<{ setFiles(path: string): Promise<void> }>;
   waitForSelector(selector: string, options?: Record<string, unknown>): Promise<ElementHandleLike | null>;
   waitForLoadState(state?: string, options?: Record<string, unknown> | number): Promise<void>;
   waitForFunction(fn: string | ((...args: never[]) => unknown), options?: Record<string, unknown>, ...args: unknown[]): Promise<unknown>;

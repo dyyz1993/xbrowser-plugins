@@ -1,12 +1,8 @@
 {
-  "_marketplace": {
-    "slug": "juejin",
-    "url": "https://marketplace.xbrowser.dev"
-  },
   "author": "dyyz1993",
   "dependencies": {
     "@xbrowser/plugin-kit": "^0.1.0",
-    "zod": "^3.24.0"
+    "zod": "^3.25.76"
   },
   "description": "掘金 SEO 外链 - 中文技术社区 (DA 70+, 百度收录好)",
   "keywords": [
@@ -18,7 +14,7 @@
   "main": "index.ts",
   "name": "xbrowser-plugin-juejin",
   "peerDependencies": {
-    "@dyyz1993/xcli-core": ">=1.0.0"
+    "@dyyz1993/xcli-core": "^0.23.0"
   },
   "type": "module",
   "version": "4.0.5",
@@ -29,7 +25,8 @@
       "publish",
       "draft",
       "update-profile",
-      "fetch-articles"
+      "fetch-articles",
+      "upload-image"
     ],
     "description": "掘金 SEO 外链 - 中文技术社区 (DA 70+, 百度收录好)",
     "name": "juejin",
@@ -43,6 +40,11 @@
       "juejin",
       "developer"
     ],
-    "version": "4.0.5"
+    "version": "4.0.5",
+    "permissions": [
+      "filesystem-read",
+      "network",
+      "cookies"
+    ]
   }
 }

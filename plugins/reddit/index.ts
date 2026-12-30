@@ -11,7 +11,7 @@ export default function (xcli: XCLIAPI): void {
     requiresLogin: true,
     isLogin: async (ctx) => {
       const ctxAny = ctx as unknown as Record<string, unknown>;
-      const page = ctxAny.page as import('../types').Page;
+      const page = ctxAny.page as import('@xbrowser/plugin-kit/types').Page;
       if (!page) return true;
       try {
         const url = page.url();
@@ -61,7 +61,7 @@ export default function (xcli: XCLIAPI): void {
       timestamp: z.union([z.string(), z.number()]).optional(),
     }).passthrough(),
     handler: async (params, ctx) => {
-      const page = (ctx as unknown as Record<string, unknown>).page as import('../types').Page;
+      const page = (ctx as unknown as Record<string, unknown>).page as import('@xbrowser/plugin-kit/types').Page;
       if (!page) throw new Error('需要浏览器页面');
 
       try {
@@ -122,7 +122,7 @@ export default function (xcli: XCLIAPI): void {
     ],
     result: z.object({ posted: z.boolean(), title: z.string() }).passthrough(),
     handler: async (params, ctx) => {
-      const page = (ctx as unknown as Record<string, unknown>).page as import('../types').Page;
+      const page = (ctx as unknown as Record<string, unknown>).page as import('@xbrowser/plugin-kit/types').Page;
       if (!page) throw new Error('需要浏览器页面');
       const tips = sessionTips(ctx as unknown as Record<string, unknown>);
 
@@ -185,7 +185,7 @@ export default function (xcli: XCLIAPI): void {
     ],
     result: z.object({ commented: z.boolean(), text: z.string() }).passthrough(),
     handler: async (params, ctx) => {
-      const page = (ctx as unknown as Record<string, unknown>).page as import('../types').Page;
+      const page = (ctx as unknown as Record<string, unknown>).page as import('@xbrowser/plugin-kit/types').Page;
       if (!page) throw new Error('需要浏览器页面');
       const tips = sessionTips(ctx as unknown as Record<string, unknown>);
 
@@ -231,7 +231,7 @@ export default function (xcli: XCLIAPI): void {
     ],
     result: z.object({ voted: z.boolean(), direction: z.string() }).passthrough(),
     handler: async (params, ctx) => {
-      const page = (ctx as unknown as Record<string, unknown>).page as import('../types').Page;
+      const page = (ctx as unknown as Record<string, unknown>).page as import('@xbrowser/plugin-kit/types').Page;
       if (!page) throw new Error('需要浏览器页面');
       const tips = sessionTips(ctx as unknown as Record<string, unknown>);
 
@@ -265,7 +265,7 @@ export default function (xcli: XCLIAPI): void {
     ],
     result: z.object({ subscribed: z.boolean(), subreddit: z.string() }).passthrough(),
     handler: async (params, ctx) => {
-      const page = (ctx as unknown as Record<string, unknown>).page as import('../types').Page;
+      const page = (ctx as unknown as Record<string, unknown>).page as import('@xbrowser/plugin-kit/types').Page;
       if (!page) throw new Error('需要浏览器页面');
       const tips = sessionTips(ctx as unknown as Record<string, unknown>);
 
@@ -290,7 +290,7 @@ export default function (xcli: XCLIAPI): void {
   // ─── login/logout ──────────────────────────────
 
   reddit.login(async (ctx) => {
-    const page = (ctx as unknown as Record<string, unknown>).page as import('../types').Page | undefined;
+    const page = (ctx as unknown as Record<string, unknown>).page as import('@xbrowser/plugin-kit/types').Page | undefined;
     console.log('⚠️  请使用 --cdp 参数连接到已登录 Reddit 的浏览器');
     console.log('     xbrowser reddit post --title "Hello" --cdp http://localhost:9221');
     if (page) {

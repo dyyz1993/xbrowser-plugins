@@ -4,58 +4,45 @@
 
 XBrowser 1688插件用于1688阿里巴巴 - 店铺信息、商品列表、商品详情、搜索采集。
 
-## 安装方式
+## 安装
 
-### 前置要求
-- Node.js >= 18.0.0
-- Chrome 浏览器（推荐最新版本）
+使用 Node.js 20.18.1 及以上版本和 [xbrowser CLI](https://docs.xbrowser.dev/guide/getting-started)。网页操作还需要 Chrome 或 Chromium。在本仓库安装工作区依赖后，进入 `plugins/1688` 目录检查源码和访问权限。
 
-### CDP 连接
-```bash
-# macOS
-/Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome --remote-debugging-port=9221
-
-# 使用 --cdp 连接
-xbrowser --cdp 9221 1688 <command>
+```sh
+xbrowser plugin validate . --publish --json
+xbrowser plugin inspect . --json
 ```
 
-### 登录要求
+确认来源与依赖可信后，运行 `xbrowser plugin install .`。安装会加载代码。也可[从市场安装已审核的版本](https://docs.xbrowser.dev/plugins/using-plugins)。
 
-本插件需要登录才能使用。请先在 Chrome 中登录1688，然后通过 `--cdp` 连接。
+<!-- xbrowser:commands -->
+部分操作需要登录或服务凭据。请先核对目标账号与每条命令的要求。
+作者声明的权限包括 `cookies`。
 
-## 命令列表
+## 命令
 
-| 命令 | 功能 |
-| --- | --- |
-| `shop` | 获取1688店铺信息 |
-| `products` | 获取1688店铺商品列表 |
-| `product-detail` | 获取1688商品详情 |
-| `search` | 搜索1688商品 |
-| `categories` | 获取1688店铺分类列表 |
+| 名称 | 作用 | 必填参数 | 登录 |
+| --- | --- | --- | --- |
+| `shop` | 获取1688店铺信息 | — | 未单独声明 |
+| `products` | 获取1688店铺商品列表 | — | 未单独声明 |
+| `product-detail` | 获取1688商品详情 | — | 未单独声明 |
+| `search` | 搜索1688商品 | `--query` | 未单独声明 |
+| `categories` | 获取1688店铺分类列表 | — | 未单独声明 |
 
-## 使用示例
+## 查看用法
 
-```bash
-xbrowser --cdp 9221 1688 shop
+安装后可查看参数和返回字段。以下命令只显示说明。
+
+```sh
+xbrowser plugin schema 1688 --json
+xbrowser 1688 shop --help
 ```
-```bash
-xbrowser --cdp 9221 1688 products
-```
-```bash
-xbrowser --cdp 9221 1688 product-detail
-```
-```bash
-xbrowser --cdp 9221 1688 search
-```
-```bash
-xbrowser --cdp 9221 1688 categories
-```
+<!-- /xbrowser:commands -->
 
 ## 注意事项
 
-1. 本插件需要登录，请通过 --cdp 连接已登录的浏览器
-2. 避免频繁请求，防止触发反爬
-3. 仅用于学习研究，不得用于商业用途
+1. 遵守站点规则、授权范围与请求频率限制
+2. 仅用于学习研究，不得用于商业用途
 
 ## 许可证
 

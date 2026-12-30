@@ -1,12 +1,9 @@
 {
-  "_marketplace": {
-    "slug": "1688",
-    "url": "https://marketplace.xbrowser.dev"
-  },
   "author": "dyyz1993",
   "dependencies": {
+    "iconv-lite": "^0.7.0",
     "@xbrowser/plugin-kit": "^0.1.0",
-    "zod": "^3.24.0"
+    "zod": "^3.25.76"
   },
   "description": "1688阿里巴巴 - 店铺信息、商品列表、商品详情、搜索采集",
   "keywords": [
@@ -21,7 +18,7 @@
   "main": "index.ts",
   "name": "xbrowser-plugin-1688",
   "peerDependencies": {
-    "@dyyz1993/xcli-core": ">=1.0.0"
+    "@dyyz1993/xcli-core": "^0.23.0"
   },
   "type": "module",
   "version": "3.0.1",
@@ -36,13 +33,18 @@
     ],
     "description": "1688阿里巴巴 - 店铺信息、商品列表、商品详情、搜索采集",
     "name": "1688",
-    "requiresLogin": false,
+    "requiresLogin": true,
     "site": "https://www.1688.com",
-    "sites": [],
+    "sites": [
+      "https://www.1688.com"
+    ],
     "slug": "1688",
     "tags": [
       "1688"
     ],
-    "version": "3.0.1"
+    "version": "3.0.1",
+    "permissions": [
+      "cookies"
+    ]
   }
 }

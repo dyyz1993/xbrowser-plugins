@@ -1,16 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-// Mock the cdp-driver launch function
-vi.mock('../../src/cdp-driver/index.js', () => ({
-  launch: vi.fn(() => Promise.resolve({
-    browser: {
-      contexts: vi.fn(() => []),
-      newContext: vi.fn(() => ({})),
-      close: vi.fn(() => Promise.resolve()),
-    },
-  })),
-}));
-
 import plugin from '../../plugins/image/index.ts';
 
 const mockSite = { command: vi.fn(), login: vi.fn(), logout: vi.fn() };
@@ -44,6 +33,21 @@ describe('image plugin', () => {
     expect(config).toHaveProperty('parameters');
     expect(config).toHaveProperty('handler');
     expect(typeof config.handler).toBe('function');
+  });
+
+  it('opens and closes only the child tab supplied by the session', async () => {
+    const info = mockSite.command.mock.calls[0][1];
+    const page = { close: vi.fn().mockResolvedValue(undefined) };
+    const session = { newPage: vi.fn().mockResolvedValue(page), close: vi.fn() };
+    const handler = vi.fn().mockResolvedValue({ data: { results: [] } });
+    const site = { getCommand: vi.fn(() => ({ handler })) };
+    mockXCLI.createSite.mockReturnValueOnce({ ...mockSite, ...site });
+    await info.handler(info.parameters.parse({ query: 'demo', engine: 'bing-images' }), {
+      page: { context: () => session },
+    });
+    expect(handler).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ page }));
+    expect(page.close).toHaveBeenCalledOnce();
+    expect(session.close).not.toHaveBeenCalled();
   });
 
   it('should not register login hook', () => {

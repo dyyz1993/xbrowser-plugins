@@ -42,7 +42,7 @@
   },
   "peerDependencies": {
     "@dyyz1993/xcli-core": ">=0.23.0",
-    "zod": "^3.24.0"
+    "zod": "^3.25.76"
   },
   "repository": {
     "type": "git",

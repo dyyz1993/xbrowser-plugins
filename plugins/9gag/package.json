@@ -1,12 +1,8 @@
 {
-  "_marketplace": {
-    "slug": "9gag",
-    "url": "https://marketplace.xbrowser.dev"
-  },
   "author": "dyyz1993",
   "dependencies": {
     "@xbrowser/plugin-kit": "^0.1.0",
-    "zod": "^3.24.0"
+    "zod": "^3.25.76"
   },
   "description": "9GAG 图片搜索",
   "keywords": [
@@ -18,7 +14,7 @@
   "main": "index.ts",
   "name": "xbrowser-plugin-9gag",
   "peerDependencies": {
-    "@dyyz1993/xcli-core": ">=1.0.0"
+    "@dyyz1993/xcli-core": "^0.23.0"
   },
   "type": "module",
   "version": "3.0.0",
@@ -31,7 +27,9 @@
     "name": "9gag",
     "requiresLogin": false,
     "site": "https://9gag.com",
-    "sites": [],
+    "sites": [
+      "https://9gag.com"
+    ],
     "slug": "9gag",
     "tags": [
       "9gag"

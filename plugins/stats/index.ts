@@ -2,7 +2,9 @@ import { z } from 'zod/v4';
 import type { XCLIAPI, CommandContext } from '@dyyz1993/xcli-core';
 import { ok, fail } from '@dyyz1993/xcli-core';
 
-interface ProvinceRow { province: string; years: Record<string, number> }
+const provinceRows = z.array(z.object({ province: z.string(), years: z.record(z.string(), z.number()) }));
+const provinceOutput = z.union([provinceRows, z.string().describe('使用 --format csv 时返回 CSV 文本')]);
+type ProvinceRow = z.infer<typeof provinceRows>[number];
 interface TreeNode { id: string; name: string; children: TreeNode[] }
 
 const BASE_URL = 'https://data.stats.gov.cn/';
@@ -25,19 +27,19 @@ const PROVINCE_CODES: Array<{text: string; value: string}> = [
   {text:'澳门特别行政区',value:'820000000000'},{text:'台湾省',value:'710000000000'},
 ];
 
-function gp(ctx: CommandContext): import('../types').Page {
+function gp(ctx: CommandContext): import('@xbrowser/plugin-kit/types').Page {
   const p = ctx.page;
   if (!p) throw new Error('需要浏览器页面，请使用 --cdp 9221');
   return p;
 }
 
-async function ensureOnSite(page: import('../types').Page): Promise<void> {
+async function ensureOnSite(page: import('@xbrowser/plugin-kit/types').Page): Promise<void> {
   if (page.url().indexOf('data.stats.gov.cn') >= 0) return;
   await page.goto(BASE_URL, { waitUntil: 'load', timeout: 30000 });
   await page.waitForTimeout(2000);
 }
 
-async function apiCall(page: import('../types').Page, path: string, body?: unknown): Promise<unknown> {
+async function apiCall(page: import('@xbrowser/plugin-kit/types').Page, path: string, body?: unknown): Promise<unknown> {
   await ensureOnSite(page);
   return page.evaluate(function(args: {apiBase: string; path: string; body?: string}) {
     var url = args.apiBase + args.path;
@@ -51,13 +53,13 @@ async function apiCall(page: import('../types').Page, path: string, body?: unkno
   }, { apiBase: API_BASE, path: path, body: body ? JSON.stringify(body) : undefined });
 }
 
-async function getTreeNodes(page: import('../types').Page, pid: string): Promise<TreeNode[]> {
+async function getTreeNodes(page: import('@xbrowser/plugin-kit/types').Page, pid: string): Promise<TreeNode[]> {
   const data = await apiCall(page, '/new/queryIndexTreeAsync?pid=' + pid + '&code=6') as Record<string, unknown>;
   const raw = (data && data.data) || [];
   return (raw as Record<string, unknown>[]).map(function(n) { return { id: String(n._id || n.id || ''), name: String(n._name || n.name || ''), children: [] }; });
 }
 
-async function findIndicatorId(page: import('../types').Page, name: string): Promise<{cid: string; indicatorId: string} | null> {
+async function findIndicatorId(page: import('@xbrowser/plugin-kit/types').Page, name: string): Promise<{cid: string; indicatorId: string} | null> {
   const rootNodes = await getTreeNodes(page, '');
   for (let i = 0; i < rootNodes.length; i++) {
     const childNodes = await getTreeNodes(page, rootNodes[i].id);
@@ -91,7 +93,7 @@ function toN(s: string): number | null {
   return isNaN(n) ? null : n;
 }
 
-async function fetchAllProvinces(page: import('../types').Page, indicatorName: string): Promise<ProvinceRow[]> {
+async function fetchAllProvinces(page: import('@xbrowser/plugin-kit/types').Page, indicatorName: string): Promise<ProvinceRow[]> {
   const found = await findIndicatorId(page, indicatorName);
   if (!found) throw new Error('未找到指标: ' + indicatorName);
 
@@ -185,13 +187,13 @@ export default function(xcli: XCLIAPI): void {
       { cmd: 'xbrowser stats gdp', description: '获取各省 GDP' },
       { cmd: 'xbrowser stats gdp --format csv', description: 'CSV 格式输出' },
     ],
-    result: z.array(z.object({ province: z.string(), years: z.record(z.string(), z.number()) })),
+    result: provinceOutput,
     handler: async function(params, ctx) {
       const page = gp(ctx);
       const p = params as { format: string };
       const prov = await fetchAllProvinces(page, '地区生产总值');
       if (prov.length === 0) return fail('未提取到省份数据', ['请检查网络或指标名称']);
-      if (p.format === 'csv') return ok(toCsv(prov) as unknown as ProvinceRow[], ['CSV，' + prov.length + ' 省份']);
+      if (p.format === 'csv') return ok(toCsv(prov), ['CSV，' + prov.length + ' 省份']);
       await ctx.storage.set('stats_gdp', prov);
       return ok(prov, ['共 ' + prov.length + ' 个省份']);
     },
@@ -205,13 +207,13 @@ export default function(xcli: XCLIAPI): void {
       format: z.enum(['json', 'csv']).optional().default('json').describe('输出格式'),
     }),
     examples: [{ cmd: 'xbrowser stats retail', description: '获取各省社消零售总额' }],
-    result: z.array(z.object({ province: z.string(), years: z.record(z.string(), z.number()) })),
+    result: provinceOutput,
     handler: async function(params, ctx) {
       const page = gp(ctx);
       const p = params as { format: string };
       const prov = await fetchAllProvinces(page, '社会消费品零售总额');
       if (prov.length === 0) return fail('未提取到省份数据', ['请检查网络或指标名称']);
-      if (p.format === 'csv') return ok(toCsv(prov) as unknown as ProvinceRow[], ['CSV，' + prov.length + ' 省份']);
+      if (p.format === 'csv') return ok(toCsv(prov), ['CSV，' + prov.length + ' 省份']);
       await ctx.storage.set('stats_retail', prov);
       return ok(prov, ['共 ' + prov.length + ' 个省份']);
     },
@@ -225,7 +227,7 @@ export default function(xcli: XCLIAPI): void {
       indicator: z.string().describe('指标名称'),
     }),
     examples: [{ cmd: 'xbrowser stats query --indicator "总人口"', description: '查询各省人口' }],
-    result: z.array(z.object({ province: z.string(), years: z.record(z.string(), z.number()) })),
+    result: provinceRows,
     handler: async function(params, ctx) {
       const page = gp(ctx);
       const p = params as { indicator: string };

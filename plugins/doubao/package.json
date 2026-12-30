@@ -1,11 +1,7 @@
 {
-  "_marketplace": {
-    "slug": "doubao",
-    "url": "https://marketplace.xbrowser.dev"
-  },
   "dependencies": {
     "@xbrowser/plugin-kit": "^0.1.0",
-    "zod": "^3.24.0"
+    "zod": "^3.25.76"
   },
   "description": "豆包 (Doubao) 全能助手 - 会话管理、图像/视频/音乐生成、自定义歌词、文件管理、联网搜索",
   "keywords": [
@@ -21,10 +17,11 @@
     "playwright",
     "xbrowser-plugin"
   ],
+  "license": "MIT",
   "main": "index.ts",
   "name": "xbrowser-plugin-doubao",
   "peerDependencies": {
-    "@dyyz1993/xcli-core": ">=1.0.0"
+    "@dyyz1993/xcli-core": "^0.23.0"
   },
   "type": "module",
   "version": "3.4.2",
@@ -62,6 +59,13 @@
     "tags": [
       "doubao"
     ],
-    "version": "3.4.2"
+    "version": "3.4.2",
+    "permissions": [
+      "filesystem-write",
+      "filesystem-read",
+      "network",
+      "clipboard"
+    ],
+    "requiresLogin": true
   }
 }

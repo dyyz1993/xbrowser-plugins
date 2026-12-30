@@ -21,9 +21,7 @@ function createMockPage() {
     setInputFiles: vi.fn(),
     click: vi.fn(),
     evaluate: vi.fn(),
-    context: vi.fn(() => ({
-      waitForEvent: vi.fn(() => Promise.resolve({ setFiles: vi.fn() })),
-    })),
+    waitForEvent: vi.fn(() => Promise.resolve({ setFiles: vi.fn() })),
   };
 }
 
@@ -49,6 +47,7 @@ describe('uploadFile helper (CDP safe)', () => {
     const result = await uploadFile(mockPage as never, '/tmp/test-upload.txt', {
       triggerButton: 'button:has-text("Upload")',
     });
+    expect(mockPage.waitForEvent).toHaveBeenCalledWith('filechooser', { timeout: 5000 });
     expect(result.method).toBe('filechooser');
     expect(result.ok).toBe(true);
   });
@@ -57,6 +56,17 @@ describe('uploadFile helper (CDP safe)', () => {
     const result = await uploadFile(mockPage as never, '/tmp/test-upload.txt');
     expect(result.method).toBe('setInputFiles');
     expect(result.ok).toBe(true);
+  });
+
+  it('passes the selected bytes and selector to the fallback and verifies acceptance', async () => {
+    const page = { evaluate: vi.fn().mockResolvedValueOnce(true).mockResolvedValueOnce(false) };
+    const options = { fileInputSelector: '#attachment' };
+    const file = '/tmp/test-upload.txt';
+    expect((await uploadFile(page as never, file, options)).method).toBe('DataTransfer');
+    expect(page.evaluate).toHaveBeenCalledWith(expect.any(Function), {
+      name: 'test-upload.txt', encoded: fs.readFileSync(file).toString('base64'), selector: '#attachment',
+    });
+    expect((await uploadFile(page as never, file, options)).ok).toBe(false);
   });
 
   it('should not throw on failure — return ok=false with tips', async () => {

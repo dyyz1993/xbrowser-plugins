@@ -1,11 +1,10 @@
 {
-  "_marketplace": {
-    "slug": "github",
-    "url": "https://marketplace.xbrowser.dev"
-  },
   "author": "dyyz1993",
+  "devDependencies": {
+    "@xbrowser/plugin-kit": "^0.1.2"
+  },
   "dependencies": {
-    "zod": "^3.24.0"
+    "zod": "^3.25.76"
   },
   "description": "GitHub SEO 外链与 Actions 部署审批",
   "keywords": [
@@ -17,7 +16,7 @@
   "main": "index.ts",
   "name": "xbrowser-plugin-github",
   "peerDependencies": {
-    "@dyyz1993/xcli-core": ">=1.0.0"
+    "@dyyz1993/xcli-core": "^0.23.0"
   },
   "type": "module",
   "version": "4.1.1",
@@ -45,6 +44,10 @@
       "developer",
       "code"
     ],
-    "version": "4.1.1"
+    "version": "4.1.1",
+    "permissions": [
+      "env-secrets",
+      "network"
+    ]
   }
 }

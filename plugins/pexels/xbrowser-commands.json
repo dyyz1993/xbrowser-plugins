@@ -1,0 +1,3 @@
+[
+  {"name":"search-image","description":"Search Pexels photos with metadata","parameters":[{"name":"--query","type":"string","required":true},{"name":"--limit","type":"number","required":false,"default":20},{"name":"--color","type":"string","required":false},{"name":"--timeout","type":"number","required":false,"default":20000}],"output":[{"name":"query","type":"string","required":true},{"name":"engine","type":"string","required":true},{"name":"results","type":"array","required":true},{"name":"total","type":"number","required":false},{"name":"timestamp","type":"string | number","required":false}],"examples":[{"cmd":"xbrowser pexels search-image --query \"morning light\" --limit 5","description":"Pexels图片搜索用法示例"}]}
+]

@@ -6,10 +6,11 @@
  *   XBROWSER_MARKETPLACE_TOKEN=xxx node scripts/publish-plugins.mjs [--only <slug>[,<slug>…]] [--dry-run]
  *
  * 环境变量：
- *   XBROWSER_MARKETPLACE_TOKEN   必填。只从这个环境变量读，不会出现在任何输出里
+ *   XBROWSER_MARKETPLACE_TOKEN   实际发布时必填。只从这个环境变量读，不会出现在任何输出里
  *   XBROWSER_MARKETPLACE_URL     市场地址，默认 https://xbrowser.dev
  *   XBROWSER_PUBLISH_ONLY        同 --only
  *   XBROWSER_PUBLISH_DRY_RUN=1   同 --dry-run
+ *   XBROWSER_VERIFY_PUBLICATION=1 核对审核状态和已通过版本的公开可见性
  *
  * 来历：从 dyyz1993/xbrowser 的 scripts/release/publish-plugins.mjs 移植。插件的
  * 正身在本仓库的 plugins/ 下，合并进 master 就上架（.github/workflows/
@@ -19,14 +20,14 @@
  * - 遍历 plugins/ 下各目录的 package.json；有 xbrowser.slug 且同目录有
  *   CHANGELOG.md / MARKET_DESCRIPTION.md / LICENSE 三件套的才算可上架插件
  *   （shared 这类内部目录不发）
- * - 查线上版本是并发的；本地 > 线上、或者市场没有这个插件（404）才发
+ * - 查询、上传和回查共享市场请求限额；本地 > 线上、或者市场没有这个插件（404）才发
  * - 线上版本查不到（网络错误、非 404 的错误响应）的不发：不知道线上是几，
  *   就不冒降级或重传的风险。这种插件记为 unknown，本次运行以非零退出
- * - 上传串行，单个失败不阻塞其他；一个都没发出去且存在失败或被拒（403）时非零退出
+ * - 上传串行，单个失败不阻塞其他；出现失败或被拒（403）时非零退出
  * - --dry-run 只打印会发哪些、跳过哪些、为什么，不上传
  * - 只用 Node 内置模块和系统 tar，不需要装依赖
  */
-import { readdirSync, readFileSync, existsSync, realpathSync, rmSync } from 'node:fs';
+import { readdirSync, readFileSync, existsSync, lstatSync, realpathSync, rmSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
@@ -40,7 +41,7 @@ export const DEFAULT_MARKETPLACE_URL = 'https://xbrowser.dev';
 export const REQUIRED_MARKET_FILES = ['CHANGELOG.md', 'MARKET_DESCRIPTION.md', 'LICENSE'];
 // pnpm install 会在每个插件目录下生成 node_modules（里面是指向别处的符号链接），
 // 这些是本机的安装产物，不能进发布包
-export const TAR_EXCLUDES = ['node_modules', '.git', '.DS_Store'];
+export const TAR_EXCLUDES = ['node_modules', '.git', '.DS_Store', '.env*', '.npmrc', '.yarnrc*', '*.key', '*.pem', 'auth.json', '.xbrowser', '.xcli', 'coverage', '*.tgz', '*.tar.gz'];
 export const DEFAULT_PLUGINS_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'plugins');
 
 const TOKEN_ENV = 'XBROWSER_MARKETPLACE_TOKEN';
@@ -60,15 +61,17 @@ export function isPublishable(dir, pkg) {
   return REQUIRED_MARKET_FILES.every((f) => existsSync(join(dir, f)));
 }
 
-/** 原脚本的比法：只比前三段数字，相等和预发布版本都不算「更高」。 */
+/** Match the stable versions accepted by the marketplace's release form and review API. */
+function isReleaseVersion(version) {
+  return typeof version === 'string' && /^(0|[1-9]\d{0,14})\.(0|[1-9]\d{0,14})\.(0|[1-9]\d{0,14})$/.test(version);
+}
+
 export function versionGt(a, b) {
-  const pa = String(a).split('.').map(Number);
-  const pb = String(b).split('.').map(Number);
-  for (let i = 0; i < 3; i++) {
-    if ((pa[i] || 0) > (pb[i] || 0)) return true;
-    if ((pa[i] || 0) < (pb[i] || 0)) return false;
-  }
-  return false;
+  if (!isReleaseVersion(a) || !isReleaseVersion(b)) return false;
+  const next = a.split('.').map(Number);
+  const previous = b.split('.').map(Number);
+  const index = next.findIndex((n, i) => n !== previous[i]);
+  return index >= 0 && next[index] > previous[index];
 }
 
 /** `--only a,b` / `XBROWSER_PUBLISH_ONLY=a,b` → ['a', 'b']：去掉首尾空白和空项，去重。 */
@@ -118,7 +121,7 @@ function scanPluginsDir(pluginsDir) {
       continue;
     }
     const slug = pkg.xbrowser?.slug;
-    if (!slug) continue; // 内部目录（如 shared）
+    if (!slug) continue;
     const missing = REQUIRED_MARKET_FILES.filter((f) => !existsSync(join(dir, f)));
     if (missing.length) {
       unpublishable.push({ name: entry.name, slug, missing });
@@ -136,13 +139,14 @@ export function findPublishablePlugins(pluginsDir) {
 }
 
 /**
- * 查线上版本。404（或 200 但没有版本号）= 市场没有这个插件，按新上架；
+ * 查线上版本。404 只代表没有公开版本，正式上传前还要核对作者记录；
  * 其余失败（网络错误、别的状态码）= 不知道线上是几，不当作新上架。
  */
 export async function lookupRemote(slug, { url, fetchImpl = globalThis.fetch }) {
   try {
     const res = await fetchImpl(`${url}/api/plugins/${encodeURIComponent(slug)}`, {
       signal: AbortSignal.timeout(HTTP_TIMEOUT_MS),
+      redirect: 'error',
     });
     if (res.status === 404) {
       return { ok: false, status: 404, version: null, notFound: true };
@@ -151,17 +155,20 @@ export async function lookupRemote(slug, { url, fetchImpl = globalThis.fetch }) 
       return { ok: false, status: res.status, version: null, notFound: false, error: `HTTP ${res.status}` };
     }
     const body = await res.json();
-    if (body?.success === false) {
+    if (body?.success !== true) {
       return {
-        ok: true,
+        ok: false,
         status: res.status,
         version: null,
         notFound: false,
-        error: flatten(body.error) || `HTTP ${res.status}`,
+        error: flatten(body?.error) || `HTTP ${res.status}`,
       };
     }
-    const version = body?.data?.version || null;
-    return { ok: true, status: res.status, version, notFound: version == null };
+    const version = body?.data?.version;
+    if (!isReleaseVersion(version) || body.data.slug !== slug) {
+      return { ok: false, status: res.status, version: null, notFound: false, error: '市场未返回匹配的版本信息' };
+    }
+    return { ok: true, status: res.status, version, notFound: false };
   } catch (e) {
     const code = e?.cause?.code;
     return {
@@ -174,16 +181,90 @@ export async function lookupRemote(slug, { url, fetchImpl = globalThis.fetch }) 
   }
 }
 
+// Public 404s also cover pending, rejected and removed releases. Query the
+// authenticated author view once before the first write. Never log its body.
+async function authorReleases(url, token, fetchImpl = globalThis.fetch) {
+  const res = await fetchImpl(url + '/api/plugins/mine', {
+    headers: { Authorization: `Bearer ${token}` },
+    redirect: 'error',
+    signal: AbortSignal.timeout(HTTP_TIMEOUT_MS),
+  });
+  if (!res.ok) throw new Error(`无法核对作者发布记录 (HTTP ${res.status})，停止上传`);
+  const body = await res.json().catch(() => null);
+  const items = body?.data?.items;
+  if (body?.success !== true || !Array.isArray(items) || items.length !== body.data.total) {
+    throw new Error('作者发布记录不完整，停止上传');
+  }
+  const releases = new Map();
+  for (const item of items) {
+    if (!item?.slug || releases.has(item.slug) ||
+        !['pending', 'rejected', 'removed', 'approved'].includes(item.status)) {
+      throw new Error('作者发布记录异常，停止上传');
+    }
+    releases.set(item.slug, { version: item.version, status: item.status });
+  }
+  return releases;
+}
+
 /** 发不发、为什么。 */
 export function decide(candidate, remote) {
+  if (!isReleaseVersion(candidate.version) || (remote.version != null && !isReleaseVersion(remote.version))) {
+    return { action: 'unknown', reason: '版本号格式不正确' };
+  }
   const { version } = candidate;
-  if (remote.version != null) {
+  if (remote.ok && remote.version != null) {
     return versionGt(version, remote.version)
       ? { action: 'publish', reason: `线上 ${remote.version} → ${version}` }
       : { action: 'skip', reason: `本地 ${version}，线上 ${remote.version}，不高于线上` };
   }
-  if (remote.notFound) return { action: 'publish', reason: `新上架 → ${version}` };
+  if (!remote.ok && remote.notFound && remote.status === 404) return { action: 'publish', reason: `新上架 → ${version}` };
   return { action: 'unknown', reason: `查不到线上版本（${remote.error ?? '原因未知'}）` };
+}
+
+// The token-bearing process must never import a plugin or execute a generator.
+export function readCommandDocs(dir, pkg) {
+  const file = join(dir, 'xbrowser-commands.json');
+  const docs = existsSync(file)
+    ? JSON.parse(readFileSync(file, 'utf8'))
+    : pkg.xbrowser?.commandsDocs;
+  const commands = pkg.xbrowser?.commands;
+  if (!Array.isArray(commands) || !commands.length || new Set(commands).size !== commands.length ||
+      !Array.isArray(docs) || docs.length !== commands.length ||
+      docs.some(doc => typeof doc?.description !== 'string' || !doc.description.trim()) ||
+      !commands.every(name => docs.some(doc => doc.name === name))) {
+    throw new Error('命令文档缺失或与 xbrowser.commands 不匹配，请检查 xbrowser-commands.json 或 xbrowser.commandsDocs');
+  }
+  return docs;
+}
+
+/** Read only the material we can ship with this release. Never run plugin code here. */
+export function readMarketMaterials(dir, pkg) {
+  if (!isReleaseVersion(pkg.version)) throw new Error('发布需要 1.0.0 格式的稳定版本号');
+  function read(name) {
+    const file = join(dir, name);
+    if (!lstatSync(file, { throwIfNoEntry: false })?.isFile()) throw new Error(name + ' 必须是插件目录中的普通文件');
+    const text = readFileSync(file, 'utf8').trim();
+    if (!text) throw new Error(name + ' 不能为空');
+    return text;
+  }
+  const license = pkg.xbrowser?.license || pkg.license;
+  if (typeof license !== 'string' || !license.trim() || license.trim().toUpperCase() === 'UNLICENSED') {
+    throw new Error('请在 package.json 中声明发布授权');
+  }
+  const terms = read('LICENSE');
+  // The monorepo's mixed-license ports ship both licenses and an attribution notice.
+  if (license === '(MIT AND Apache-2.0)') {
+    if (!terms.includes('MIT License') || !terms.includes('Apache License') || !read('NOTICE').includes('Apache')) {
+      throw new Error('混合授权插件需要在 LICENSE 中保留两份许可，并在 NOTICE 中注明上游来源');
+    }
+  }
+  const readme = read('MARKET_DESCRIPTION.md');
+  const sections = read('CHANGELOG.md').split(/^##[ \t]+/m).slice(1);
+  const current = sections.find(section => section.match(/^\[?v?(\d+\.\d+\.\d+)\]?([ \t\r\n]|$)/)?.[1] === pkg.version);
+  if (!current || !current.split('\n').slice(1).join('\n').trim()) {
+    throw new Error('请在 CHANGELOG.md 添加 ## [' + pkg.version + '] 和本版本的变更内容');
+  }
+  return { readme, changelog: current.trim().slice(0, 5000) };
 }
 
 /** 与原脚本相同的字段映射。 */
@@ -199,7 +280,7 @@ export function buildMetadata(pkg) {
     version: pkg.version,
     description: pkg.description || '',
     author: authorName,
-    license: meta.license || pkg.license || 'MIT',
+    license: meta.license || pkg.license || 'UNLICENSED',
     tags: meta.tags || pkg.keywords || [],
     sites: meta.sites || [],
     commands: meta.commands || [],
@@ -212,12 +293,12 @@ export function buildMetadata(pkg) {
     ...(meta.npmPackage ? { npmPackage: meta.npmPackage } : {}),
     ...(meta.seoDescription ? { seoDescription: meta.seoDescription } : {}),
     storageType: 'r2',
-    skipDocsValidation: true,
   };
 }
 
 /** tar 打包插件目录（排除 node_modules / .git / .DS_Store），返回临时文件路径。 */
 export async function createTarball(directory, slug, version, { tmpDir = tmpdir() } = {}) {
+  if (!/^[a-z0-9_-]+$/.test(slug) || !isReleaseVersion(version)) throw new Error('Invalid plugin slug or version');
   const file = join(tmpDir, `xbrowser-${slug}-${version}-${Date.now()}.tar.gz`);
   await execFile('tar', [
     ...TAR_EXCLUDES.map((pattern) => `--exclude=${pattern}`),
@@ -231,10 +312,12 @@ export async function createTarball(directory, slug, version, { tmpDir = tmpdir(
 /** 上传一个插件；临时包在 finally 里删掉。失败时抛出的 Error 带 status。 */
 export async function publishOne(candidate, { url, token, fetchImpl = globalThis.fetch, tmpDir }) {
   const { dir, pkg, slug, version } = candidate;
+  readCommandDocs(dir, pkg);
+  const materials = readMarketMaterials(dir, pkg);
   const tarball = await createTarball(dir, slug, version, { tmpDir });
   try {
     const tarBuf = readFileSync(tarball);
-    const metadata = buildMetadata(pkg);
+    const metadata = { ...buildMetadata(pkg), ...materials };
 
     const form = new FormData();
     form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
@@ -246,6 +329,7 @@ export async function publishOne(candidate, { url, token, fetchImpl = globalThis
       headers: { Authorization: `Bearer ${token}` },
       body: form,
       signal: AbortSignal.timeout(HTTP_TIMEOUT_MS),
+      redirect: 'error',
     });
     const text = await res.text();
     let body;
@@ -278,15 +362,27 @@ export async function run(options = {}) {
     token,
     only = [],
     dryRun = false,
+    verifyPublic = false,
+    wait = ms => new Promise(resolve => setTimeout(resolve, ms)),
     fetchImpl,
     log = console,
     tmpDir = tmpdir(),
   } = options;
-  // 没有令牌什么都不做：main() 查过一次，这里再挡一道
-  if (!token) throw new Error(`缺少 ${TOKEN_ENV}`);
+  // 预演只读公开版本信息，不需要发布令牌。
+  if (!token && !dryRun) throw new Error(`缺少 ${TOKEN_ENV}`);
   const registry = String(url).replace(/\/+$/, '');
   const out = makeLogger(log, token);
-  const fetchFn = () => fetchImpl ?? globalThis.fetch;
+  // The marketplace accepts 100 requests/minute per client. Leave headroom
+  // for other traffic and start each request timeout only after the wait.
+  let first = true;
+  const beforeRequest = async () => {
+    if (!first) await wait(800);
+    first = false;
+  };
+  const lookup = async slug => {
+    await beforeRequest();
+    return lookupRemote(slug, { url: registry, fetchImpl });
+  };
 
   const { candidates, unpublishable, broken } = scanPluginsDir(pluginsDir);
   if (broken.length) out.error(`::warning::package.json 解析失败，跳过：${broken.join(', ')}`);
@@ -313,14 +409,19 @@ export async function run(options = {}) {
   }
   const notFoundSlugs = wanted.filter((slug) => !selected.some((c) => c.slug === slug));
 
-  const remotes = await Promise.all(
-    selected.map((c) => lookupRemote(c.slug, { url: registry, fetchImpl: fetchFn() })),
-  );
+  const approved = new Map();
+  let releases;
 
   const summary = {
     dryRun: Boolean(dryRun),
     wouldPublish: [],
     published: [],
+    pending: [],
+    awaiting: [],
+    removed: [],
+    rejected: [],
+    verified: [],
+    unverified: [],
     skipped: [],
     unknown: [],
     failed: [],
@@ -329,12 +430,21 @@ export async function run(options = {}) {
     exitCode: 0,
   };
 
-  for (let i = 0; i < selected.length; i++) {
-    const candidate = selected[i];
-    const remote = remotes[i];
+  for (const candidate of selected) {
     const { slug } = candidate;
+    const remote = await lookup(slug);
     const { action, reason } = decide(candidate, remote);
 
+    if (action === 'publish') {
+      try {
+        readCommandDocs(candidate.dir, candidate.pkg);
+        readMarketMaterials(candidate.dir, candidate.pkg);
+      } catch (e) {
+        summary.failed.push(slug);
+        out.error('::error::' + slug + ' ' + e.message);
+        continue;
+      }
+    }
     if (action === 'skip') {
       summary.skipped.push(`${slug}@${candidate.version}（线上 ${remote.version}）`);
       out.log(`跳过 ${slug}：${reason}`);
@@ -342,6 +452,31 @@ export async function run(options = {}) {
       summary.unknown.push(`${slug}（${remote.error ?? '原因未知'}）`);
       out.error(`::error::${slug} ${reason}，不发`);
     } else {
+      if (!dryRun) {
+        if (!releases) {
+          await beforeRequest();
+          releases = await authorReleases(registry, token, fetchImpl);
+        }
+        const own = releases.get(slug);
+        if (own) {
+          const id = slug + '@' + candidate.version;
+          if (own.status === 'removed' || (own.status === 'rejected' && !versionGt(candidate.version, own.version))) {
+            summary[own.status].push(id);
+            out.log(`保留审核决定，跳过 ${id} (${own.status})`);
+            continue;
+          }
+          if (own.status === 'pending' && own.version === candidate.version) {
+            summary.awaiting.push(id);
+            out.log(`已在审核中，跳过 ${id}`);
+            continue;
+          }
+          if (own.status === 'pending' || !versionGt(candidate.version, own.version)) {
+            summary.unknown.push(slug);
+            out.error(`::error::${slug} 存在其他待审版本或公开版本与作者记录不一致，停止该项上传`);
+            continue;
+          }
+        }
+      }
       summary.wouldPublish.push(`${slug}@${candidate.version}`);
       if (dryRun) {
         out.log(`[dry-run] 会发 ${slug}：${reason}`);
@@ -349,12 +484,21 @@ export async function run(options = {}) {
       }
       out.log(`↑ ${slug}: ${reason}`);
       try {
+        await beforeRequest();
         const result = await publishOne(candidate, {
           url: registry,
           token,
-          fetchImpl: fetchFn(),
+          fetchImpl,
           tmpDir,
         });
+        if (verifyPublic) {
+          if (result.slug !== slug || result.version !== candidate.version ||
+              !['approved', 'pending'].includes(result.status)) {
+            throw new Error('发布回执中的插件、版本或审核状态与预期不符，请人工核对');
+          }
+          if (result.status === 'approved') approved.set(slug, candidate.version);
+          else summary.pending.push(slug + '@' + candidate.version);
+        }
         summary.published.push(
           `${slug}@${result.version || candidate.version}${result.status ? `(${result.status})` : ''}`,
         );
@@ -367,18 +511,51 @@ export async function run(options = {}) {
     }
   }
 
-  // 一个都没发出去、而且有失败或被拒的，判失败：这条流水线就是为了发布，发不出去必须看得见。
+  // Public detail responses may be cached for 60s or 300s. Only repeat
+  // anonymous GETs for stale entries. Never resubmit a release on a read error.
+  for (const delay of [0, 65_000, 245_000]) {
+    if (!approved.size) break;
+    if (delay) await wait(delay);
+    for (const [slug, version] of approved) {
+      const current = await lookup(slug);
+      if (current.ok && current.version === version) {
+        summary.verified.push(slug + '@' + version);
+        approved.delete(slug);
+      }
+    }
+  }
+  for (const [slug, version] of approved) {
+    summary.unverified.push(slug + '@' + version);
+    out.error('::error::市场未确认公开版本 ' + slug + '@' + version);
+  }
+
+  // 单个上传失败也要在 Actions 里显示失败，汇总中保留已成功的版本。
   // 被市场拒绝（403）和别的失败一样算——原脚本把全 403 当成功，运行绿着什么都没发。
   // 另外两种也判失败：有插件的线上版本没查到（unknown），或 --only 点错了名字。
   const notPublished = summary.failed.length + summary.forbidden.length;
   if (
-    (summary.published.length === 0 && notPublished > 0) ||
+    notPublished > 0 ||
+    summary.unverified.length > 0 ||
     summary.unknown.length > 0 ||
     summary.notFound.length > 0
   ) {
     summary.exitCode = 1;
   }
 
+  if (verifyPublic) {
+    // Only validated slugs and versions belong in Actions annotations.
+    // Do not copy API errors or headers into the release report.
+    out.log(`::notice title=Marketplace release::dryRun=${summary.dryRun} checked=${selected.length} ` +
+      `planned=${summary.wouldPublish.length} submitted=${summary.published.length} ` +
+      `verified=${summary.verified.length} pending=${summary.pending.length} skipped=${summary.skipped.length} ` +
+      `awaiting=${summary.awaiting.length} rejected=${summary.rejected.length} removed=${summary.removed.length} ` +
+      `failed=${summary.failed.length} forbidden=${summary.forbidden.length} unknown=${summary.unknown.length} ` +
+      `unverified=${summary.unverified.length} missing=${summary.notFound.length}`);
+    for (const key of dryRun ? ['wouldPublish'] : ['pending', 'verified', 'unverified', 'awaiting', 'rejected', 'removed']) {
+      const versions = summary[key].filter(item => /^[a-z0-9_-]+@\d+\.\d+\.\d+$/.test(item));
+      if (versions.length) out.log(`::notice title=Marketplace ${key}::${versions.join(', ')}`);
+    }
+  }
   const list = (items) => (items.length ? items.join(', ') : '（无）');
   out.log('');
   out.log('=== 插件上架汇总 ===');
@@ -441,6 +618,7 @@ export function resolveOptions(env, argv) {
     token: env[TOKEN_ENV],
     only: args.only.length ? args.only : parseOnly(env.XBROWSER_PUBLISH_ONLY),
     dryRun: args.dryRun || isTruthy(env.XBROWSER_PUBLISH_DRY_RUN),
+    verifyPublic: isTruthy(env.XBROWSER_VERIFY_PUBLICATION),
     help: args.help,
     error: args.error,
   };
@@ -468,7 +646,7 @@ async function main() {
     console.error(USAGE);
     return 2;
   }
-  if (!opts.token) {
+  if (!opts.token && !opts.dryRun) {
     console.error(`::error::缺少 ${TOKEN_ENV}`);
     return 1;
   }

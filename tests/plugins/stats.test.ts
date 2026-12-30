@@ -39,6 +39,13 @@ describe('stats plugin', () => {
     plugin(mockXCLI as unknown as Parameters<typeof plugin>[0]);
   });
 
+  it.each(['gdp', 'retail'])('%s accepts both the CSV and JSON result shapes', name => {
+    const schema = mockSite.command.mock.calls.find(call => call[0] === name)?.[1].result;
+    expect(schema.safeParse('province,2025\n示例,1').success).toBe(true);
+    expect(schema.safeParse([{ province: '示例', years: { '2025': 1 } }]).success).toBe(true);
+    expect(schema.safeParse({ province: '示例' }).success).toBe(false);
+  });
+
   it('should create site with name stats', () => {
     expect(mockXCLI.createSite).toHaveBeenCalledWith(
       expect.objectContaining({ name: 'stats' })

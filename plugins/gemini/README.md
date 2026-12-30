@@ -4,57 +4,66 @@
 
 XBrowser Gemini插件用于Google Gemini AI 助手。
 
-## 安装方式
+## 安装
 
-### 前置要求
-- Node.js >= 18.0.0
-- Chrome 浏览器（推荐最新版本）
+使用 Node.js 20.18.1 及以上版本和 [xbrowser CLI](https://docs.xbrowser.dev/guide/getting-started)。网页操作还需要 Chrome 或 Chromium。在本仓库安装工作区依赖后，进入 `plugins/gemini` 目录检查源码和访问权限。
 
-### CDP 连接
-```bash
-# macOS
-/Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome --remote-debugging-port=9221
-
-# 使用 --cdp 连接
-xbrowser --cdp 9221 gemini <command>
+```sh
+xbrowser plugin validate . --publish --json
+xbrowser plugin inspect . --json
 ```
 
-### 登录要求
+确认来源与依赖可信后，运行 `xbrowser plugin install .`。安装会加载代码。也可[从市场安装已审核的版本](https://docs.xbrowser.dev/plugins/using-plugins)。
 
-本插件需要登录才能使用。请先在 Chrome 中登录Gemini，然后通过 `--cdp` 连接。
+<!-- xbrowser:commands -->
+部分操作需要登录或服务凭据。请先核对目标账号与每条命令的要求。
+作者声明的权限包括 `shell`、`filesystem-write`、`filesystem-read`、`network`、`clipboard`。
 
-## 命令列表
+## 命令
 
-| 命令 | 功能 |
-| --- | --- |
-| `list` | 列出历史会话 |
-| `chat` | 发送消息 |
-| `image` | 快速生成图片并下载到本地 |
-| `music` | 自动切换制作音乐模式，等待并下载音乐；`--wait false` 异步提交 |
-| `music-status` | 继续等待异步音乐任务并下载产物 |
+| 名称 | 作用 | 必填参数 | 登录 |
+| --- | --- | --- | --- |
+| `list` | 列出历史会话 | — | 未单独声明 |
+| `chat` | 发送消息 | `--message` | 未单独声明 |
+| `music` | 自动切换制作音乐模式，生成并下载音乐（需 chrome-bridge） | `--prompt` | 未单独声明 |
+| `music-status` | 等待异步音乐任务完成并下载产物 | `--task-id` | 未单独声明 |
+| `login` | 登录 Gemini（Google 账号） | — | 未单独声明 |
+| `usage` | 读取 Gemini 当前用量和周限额（含重置时间） | — | 需要 |
+| `task-open` | 通过 chrome-bridge 开一个命名任务分组 tab | `--name` | 未单独声明 |
+| `task-close` | 关闭命名任务分组 | `--name` | 未单独声明 |
+| `task-list` | 列出当前任务分组 | — | 未单独声明 |
+| `generate-image` | 异步生成图片并下载到本地（需 chrome-bridge） | `--prompt` | 未单独声明 |
+| `generate-video` | 异步生成视频并下载到本地（需 chrome-bridge） | `--prompt` | 未单独声明 |
+| `history-list` | 列出 Gemini 历史会话（需 chrome-bridge） | — | 未单独声明 |
+| `history-download-video` | 从历史会话重新下载视频（按标题关键词搜索） | `--keyword` | 未单独声明 |
+| `download-video` | 从指定 Gemini 会话 URL 下载已生成视频（不重新生成） | `--url` | 未单独声明 |
 
-## 使用示例
+## 查看用法
 
-```bash
-xbrowser --cdp 9221 gemini list
+安装后可查看参数和返回字段。以下命令只显示说明。
+
+```sh
+xbrowser plugin schema gemini --json
+xbrowser gemini list --help
 ```
-```bash
-xbrowser --cdp 9221 gemini chat
-xbrowser --cdp 9221 gemini image --prompt "赛博朋克城市夜景" --ratio 16:9
-```
-```bash
-xbrowser gemini music --prompt "大海主题中文歌，温柔女声" --timeout 300
+<!-- /xbrowser:commands -->
+
+## 图片和音乐任务
+
+确认当前账号有可用额度后再提交。以下命令可能消耗额度。异步任务返回标识后，将 `TASK_ID` 替换为实际值。
+
+```sh
+xbrowser gemini generate-image --prompt "赛博朋克城市夜景" --ratio 16:9
 xbrowser gemini music --prompt "大海" --wait false
-xbrowser gemini music-status --taskId <music-task-id>
+xbrowser gemini music-status --task-id TASK_ID
 ```
 
 ## 注意事项
 
-1. 本插件需要登录，请通过 --cdp 连接已登录的浏览器
-2. 避免频繁请求，防止触发反爬
-3. 图片默认保存到 `~/.xbrowser/downloads/`，生成等待默认 180 秒
-4. 音乐命令依赖 `chrome-bridge`，产物保存到 `~/.xbrowser/downloads/`
-5. 仅用于学习研究，不得用于商业用途
+1. 遵守站点规则、授权范围与请求频率限制
+2. 图片默认保存到 `~/.xbrowser/downloads/`，生成等待默认 180 秒
+3. 音乐命令依赖 `chrome-bridge`，产物保存到 `~/.xbrowser/downloads/`
+4. 仅用于学习研究，不得用于商业用途
 
 ## 许可证
 

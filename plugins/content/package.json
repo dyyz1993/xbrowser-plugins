@@ -14,10 +14,10 @@
   ],
   "dependencies": {
     "@xbrowser/plugin-kit": "^0.1.0",
-    "zod": "^3.24.0"
+    "zod": "^3.25.76"
   },
   "peerDependencies": {
-    "@dyyz1993/xcli-core": ">=1.0.0"
+    "@dyyz1993/xcli-core": "^0.23.0"
   },
   "xbrowser": {
     "name": "content",
@@ -36,6 +36,13 @@
       "content",
       "marketing",
       "self-promotion"
+    ],
+    "permissions": [
+      "filesystem-write",
+      "filesystem-read"
+    ],
+    "sites": [
+      "https://xbrowser.dev"
     ]
   }
 }

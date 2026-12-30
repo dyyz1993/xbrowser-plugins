@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { segment } from '../../plugins/summarize/pipeline/segment.js';
-import type { UserAction } from '../../src/recorder/recording-types.js';
-import type { CheckpointEntry } from '../../src/recorder/recording-types.js';
+import type { UserAction } from '../../plugins/summarize/types.js';
+import type { CheckpointEntry } from '../../plugins/summarize/types.js';
 
 const mkAction = (over: Partial<UserAction>): UserAction => ({
   id: 1,

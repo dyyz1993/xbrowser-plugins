@@ -1,13 +1,14 @@
 {
   "name": "xbrowser-plugin-tdx",
   "version": "1.0.0",
+  "license": "(MIT AND Apache-2.0)",
   "main": "index.ts",
   "type": "module",
   "dependencies": {
-    "zod": "^3.24.0"
+    "zod": "^3.25.76"
   },
   "peerDependencies": {
-    "@dyyz1993/xcli-core": ">=1.0.0"
+    "@dyyz1993/xcli-core": "^0.23.0"
   },
   "xbrowser": {
     "name": "tdx",
@@ -19,6 +20,13 @@
     "requiresLogin": false,
     "commands": [
       "quote"
+    ],
+    "permissions": [
+      "network"
+    ],
+    "sites": [
+      "https://www.tdx.com.cn"
     ]
-  }
+  },
+  "description": "通达信 - 股票行情数据"
 }

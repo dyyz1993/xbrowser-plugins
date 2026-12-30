@@ -14,7 +14,7 @@ import { registerMusicCommands } from './music.js';
 import { loginWithHandoff } from '@xbrowser/plugin-kit/login-handoff';
 
 const GEMINI_URL = 'https://gemini.google.com';
-type Page = import('../types').Page;
+type Page = import('@xbrowser/plugin-kit/types').Page;
 
 function buildCdpTips(ctx: unknown): string[] {
   const cdp = (ctx as Record<string, unknown>).cdpEndpoint as string | undefined;

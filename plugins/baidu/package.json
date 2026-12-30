@@ -1,16 +1,8 @@
 {
-  "_marketplace": {
-    "slug": "baidu",
-    "url": "https://marketplace.xbrowser.dev"
-  },
-  "_npmSource": {
-    "name": "@xbrowser/baidu",
-    "version": "2.1.1"
-  },
   "author": "dyyz1993",
   "dependencies": {
     "@xbrowser/plugin-kit": "^0.1.0",
-    "zod": "^3.24.0"
+    "zod": "^3.25.76"
   },
   "description": "百度搜索 - 真实浏览器操作",
   "keywords": [
@@ -22,7 +14,7 @@
   "main": "index.ts",
   "name": "xbrowser-plugin-baidu",
   "peerDependencies": {
-    "@dyyz1993/xcli-core": ">=1.0.0"
+    "@dyyz1993/xcli-core": "^0.23.0"
   },
   "type": "module",
   "version": "2.1.2",
@@ -50,6 +42,9 @@
       "baidu",
       "search-engine"
     ],
-    "version": "2.1.2"
+    "version": "2.1.2",
+    "permissions": [
+      "network"
+    ]
   }
 }

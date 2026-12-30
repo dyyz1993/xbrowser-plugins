@@ -1,12 +1,8 @@
 {
-  "_marketplace": {
-    "slug": "hashnode",
-    "url": "https://marketplace.xbrowser.dev"
-  },
   "author": "dyyz1993",
   "dependencies": {
     "@xbrowser/plugin-kit": "^0.1.0",
-    "zod": "^3.24.0"
+    "zod": "^3.25.76"
   },
   "description": "Hashnode SEO 外链 - 开发者博客平台 (DA 80+, 自定义域名 dofollow)",
   "keywords": [
@@ -18,7 +14,7 @@
   "main": "index.ts",
   "name": "xbrowser-plugin-hashnode",
   "peerDependencies": {
-    "@dyyz1993/xcli-core": ">=1.0.0"
+    "@dyyz1993/xcli-core": "^0.23.0"
   },
   "type": "module",
   "version": "3.0.1",
@@ -34,7 +30,9 @@
     "name": "hashnode",
     "requiresLogin": true,
     "site": "https://hashnode.com",
-    "sites": [],
+    "sites": [
+      "https://hashnode.com"
+    ],
     "slug": "hashnode",
     "tags": [
       "hashnode"

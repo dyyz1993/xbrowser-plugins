@@ -165,6 +165,24 @@ describe('hackernews plugin', () => {
         });
       });
 
+      it('distinguishes a changed ID list from an empty feed or a service error', async () => {
+        const handler = getHandler(name);
+        mockFetch({ ids: [] });
+        expect(await handler({ limit: 2 }, {})).toMatchObject({ success: true, data: [] });
+        for (const body of [{ ids: [2] }, ['not-an-id'], { error: 'rate limit' }]) {
+          const fetchOnce = vi.fn(async () => Response.json(body));
+          globalThis.fetch = fetchOnce;
+          const result = await handler({ limit: 2 }, {});
+          expect(result).toMatchObject({ success: false });
+          if ('error' in body) {
+            expect(result).not.toMatchObject({ data: { code: 'RESPONSE_SCHEMA_MISMATCH' } });
+          } else {
+            expect(result).toMatchObject({ data: { code: 'RESPONSE_SCHEMA_MISMATCH' } });
+          }
+          expect(fetchOnce).toHaveBeenCalledTimes(1);
+        }
+      });
+
       it('should fetch the correct endpoint', async () => {
         const handler = getHandler(name);
         const { calls } = mockFetch({ ids: [1] });
@@ -188,6 +206,12 @@ describe('hackernews plugin', () => {
         const data = result.data as unknown[];
         expect(data).toHaveLength(1);
         expect((data[0] as Record<string, unknown>).id).toBe(3);
+      });
+
+      it('returns no stories for a zero limit', async () => {
+        const { calls } = mockFetch({});
+        expect(await getHandler(name)({ limit: 0 }, {})).toMatchObject({ success: true, data: [] });
+        expect(calls).toHaveLength(0);
       });
 
       it('should respect the limit parameter', async () => {
@@ -228,7 +252,48 @@ describe('hackernews plugin', () => {
   }
 
   // ─── search 命令（走 Algolia）───
+  it('keeps deleted stories separate from malformed live stories', async () => {
+    const top = () => getHandler('top')({ limit: 5 }, {});
+    mockFetch({ ids: [1, 2], itemById: { 1: null, 2: { id: 2, deleted: true } } });
+    expect(await top()).toMatchObject({ success: true, data: [] });
+    mockFetch({ ids: [1], itemById: { 1: { id: 1, headline: 'missing title' } } });
+    expect(await top()).toMatchObject({ success: false, data: { code: 'RESPONSE_SCHEMA_MISMATCH' } });
+  });
+
   describe('search command', () => {
+    it('reports an HTTP failure without exposing the query or flagging structural drift', async () => {
+      globalThis.fetch = vi.fn(async () => new Response('temporary', { status: 503 }));
+      const result = await getHandler('search')({ query: 'private-test', limit: 1 }, {});
+      expect(result).toMatchObject({ success: false, message: expect.stringContaining('HTTP 503') });
+      expect(JSON.stringify(result)).not.toMatch(/private-test|RESPONSE_SCHEMA_MISMATCH/);
+    });
+
+    it('separates an empty response, an API failure and a changed response, then recovers', async () => {
+      const search = () => getHandler('search')({ query: 'rust', limit: 2 }, {});
+      for (const body of [{}, { hits: null }, { hits: [{}] }, { hits: [null] }]) {
+        globalThis.fetch = vi.fn(async () => Response.json(body));
+        expect(await search()).toMatchObject({ success: false, data: { code: 'RESPONSE_SCHEMA_MISMATCH' } });
+      }
+      globalThis.fetch = vi.fn(async () => Response.json({ message: 'slow down', status: 429 }));
+      const rejected = await search();
+      expect(rejected).toMatchObject({ success: false });
+      expect(rejected).not.toMatchObject({ data: { code: 'RESPONSE_SCHEMA_MISMATCH' } });
+      globalThis.fetch = vi.fn(async () => Response.json({ hits: [] }));
+      expect(await search()).toMatchObject({ success: true, data: [] });
+      mockFetch({});
+      const result = await search() as { data: unknown };
+      const schema = mockSite.command.mock.calls.find(c => c[0] === 'search')![1].result;
+      expect(schema.safeParse(result.data).success).toBe(true);
+    });
+
+    it('preserves comment hits with a story title and nullable counters', async () => {
+      const hit = { objectID: '9', title: null, story_title: 'Parent', num_comments: null, points: null };
+      globalThis.fetch = vi.fn(async () => Response.json({ hits: [hit] }));
+      expect(await getHandler('search')({ query: 'rust' }, {})).toMatchObject({
+        success: true, data: [{ id: '9', title: 'Parent', score: 0, comments: 0 }],
+      });
+    });
+
     it('should query Algolia and return formatted hits', async () => {
       const handler = getHandler('search');
       const { calls } = mockFetch({});

@@ -4,7 +4,7 @@ import '../../plugins/summarize/matchers/register-builtin.js';
 import '../../plugins/summarize/matchers/register-more.js';
 import { _resetMatchersForTest } from '../../plugins/summarize/matchers/index.js';
 import type { Segment } from '../../plugins/summarize/types.js';
-import type { UserAction } from '../../src/recorder/recording-types.js';
+import type { UserAction } from '../../plugins/summarize/types.js';
 
 const mkSeg = (id: string, actions: Partial<UserAction>[], over: Partial<Segment> = {}): Segment => ({
   id,

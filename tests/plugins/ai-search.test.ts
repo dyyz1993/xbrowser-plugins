@@ -56,6 +56,14 @@ describe('ai-search plugin', () => {
       handler = call![1].handler;
     });
 
+    it('releases the search tab if the engine fails to load', async () => {
+      const tab = { goto: vi.fn().mockRejectedValue(new Error('offline')), close: vi.fn().mockResolvedValue(undefined) };
+      const page = { close: vi.fn(), context: () => ({ newPage: async () => tab }) };
+      await expect(handler({ query: 'demo', engine: 'deepseek' }, { page })).rejects.toThrow('offline');
+      expect(tab.close).toHaveBeenCalledOnce();
+      expect(page.close).not.toHaveBeenCalled();
+    });
+
     it('should throw if no query or prompt', async () => {
       await expect(
         handler({ query: '', all: false, limit: 10, full: false, showSources: false, extractUrls: false, format: 'markdown', timeout: 60000 }, {})

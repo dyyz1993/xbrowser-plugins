@@ -20,7 +20,7 @@ import { requirePage as pageContextRequirePage } from './page-context.js';
  * 5. injectable runtime boundary for tests
  */
 
-type Page = import('../types').Page;
+type Page = import('./types.js').Page;
 
 export interface MediaAdapterRuntime {
   now: () => number;

@@ -1,12 +1,8 @@
 {
-  "_marketplace": {
-    "slug": "blogger",
-    "url": "https://marketplace.xbrowser.dev"
-  },
   "author": "dyyz1993",
   "dependencies": {
     "@xbrowser/plugin-kit": "^0.1.0",
-    "zod": "^3.24.0"
+    "zod": "^3.25.76"
   },
   "description": "Blogger.com SEO 外链 - Google 免费博客平台 (DA 89, dofollow)",
   "keywords": [
@@ -18,7 +14,7 @@
   "main": "index.ts",
   "name": "xbrowser-plugin-blogger",
   "peerDependencies": {
-    "@dyyz1993/xcli-core": ">=1.0.0"
+    "@dyyz1993/xcli-core": "^0.23.0"
   },
   "type": "module",
   "version": "3.0.1",
@@ -28,13 +24,16 @@
       "login",
       "create-blog",
       "publish",
-      "update-profile"
+      "update-profile",
+      "draft"
     ],
     "description": "Blogger.com SEO 外链 - Google 免费博客平台 (DA 89, dofollow)",
     "name": "blogger",
     "requiresLogin": true,
     "site": "https://www.blogger.com",
-    "sites": [],
+    "sites": [
+      "https://www.blogger.com"
+    ],
     "slug": "blogger",
     "tags": [
       "blogger"

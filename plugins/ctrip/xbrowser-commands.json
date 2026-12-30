@@ -1,0 +1,3 @@
+[
+  {"name":"search","description":"搜索携程酒店，返回酒店名称、评分、价格、地址","parameters":[{"name":"--query","type":"string","required":true,"description":"搜索关键词（城市/酒店名）"},{"name":"--limit","type":"number","required":false,"default":10}],"output":[{"name":"query","type":"string","required":true},{"name":"count","type":"number","required":true},{"name":"results","type":"array","required":true}],"examples":[{"cmd":"xbrowser ctrip search --query \"上海\"","description":"搜索上海酒店"}],"loginRequired":"none"}
+]

@@ -1,12 +1,8 @@
 {
-  "_marketplace": {
-    "slug": "medium",
-    "url": "https://marketplace.xbrowser.dev"
-  },
   "author": "dyyz1993",
   "dependencies": {
     "@xbrowser/plugin-kit": "^0.1.0",
-    "zod": "^3.24.0"
+    "zod": "^3.25.76"
   },
   "description": "Medium SEO 外链 - 内容平台 (DA 96, nofollow, 241M 月流量)",
   "keywords": [
@@ -18,7 +14,7 @@
   "main": "index.ts",
   "name": "xbrowser-plugin-medium",
   "peerDependencies": {
-    "@dyyz1993/xcli-core": ">=1.0.0"
+    "@dyyz1993/xcli-core": "^0.23.0"
   },
   "type": "module",
   "version": "3.0.1",
@@ -35,7 +31,9 @@
     "name": "medium",
     "requiresLogin": true,
     "site": "https://medium.com",
-    "sites": [],
+    "sites": [
+      "https://medium.com"
+    ],
     "slug": "medium",
     "tags": [
       "medium"

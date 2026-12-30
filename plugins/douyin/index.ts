@@ -2,8 +2,8 @@ import type { XCLIAPI, CommandContext } from '@dyyz1993/xcli-core';
 import { ok, fail } from '@dyyz1993/xcli-core';
 import { z } from 'zod/v4';
 
-type Page = import('../types').Page;
-type Response = import('../types').Response;
+type Page = import('@xbrowser/plugin-kit/types').Page;
+type Response = import('@xbrowser/plugin-kit/types').Response;
 
 const SSR_VARIABLE_TO_FRAMEWORK: Record<string, string> = {
   __NEXT_DATA__: 'Next.js',
@@ -1349,7 +1349,7 @@ export default function (xcli: XCLIAPI): void {
             'a[href*="/video/"]',
           ];
 
-          let videoEl: import('../types').ElementHandle | null = null;
+          let videoEl: import('@xbrowser/plugin-kit/types').ElementHandle | null = null;
           for (const sel of videoSelectors) {
             const videos = await page.$$(sel);
             if (videos.length > 0 && params.videoIndex < videos.length) {
@@ -1383,7 +1383,7 @@ export default function (xcli: XCLIAPI): void {
         return videoUrl;
       }
 
-      async function findIframe(timeout: number): Promise<import('../types').Frame | null> {
+      async function findIframe(timeout: number): Promise<import('@xbrowser/plugin-kit/types').Frame | null> {
         const startTime = Date.now();
         while (Date.now() - startTime < timeout) {
           for (const sel of IFRAME_SELECTORS) {
@@ -1423,7 +1423,7 @@ export default function (xcli: XCLIAPI): void {
         return null;
       }
 
-      function extractTextFromFrame(frame: import('../types').Frame): Promise<string> {
+      function extractTextFromFrame(frame: import('@xbrowser/plugin-kit/types').Frame): Promise<string> {
         return (frame as unknown as import('@xbrowser/plugin-kit/types').PluginFrame).locator([
           ...RESPONSE_SELECTORS,
           '[class*="markdown"]',
@@ -1567,7 +1567,7 @@ export default function (xcli: XCLIAPI): void {
         tips.push("已点击播放器底部 AI 图标");
 
         tips.push("等待 AI iframe...");
-        let aiFrame: import('../types').Frame | null = null;
+        let aiFrame: import('@xbrowser/plugin-kit/types').Frame | null = null;
         const frameDeadline = Date.now() + 15000;
         while (Date.now() < frameDeadline && !aiFrame) {
           aiFrame = page.frames().find((f) => f.url().includes("search_ai")) ?? null;

@@ -1,12 +1,8 @@
 {
-  "_marketplace": {
-    "slug": "deepseek",
-    "url": "https://marketplace.xbrowser.dev"
-  },
   "author": "dyyz1993",
   "dependencies": {
     "@xbrowser/plugin-kit": "^0.1.0",
-    "zod": "^3.24.0"
+    "zod": "^3.25.76"
   },
   "license": "MIT",
   "description": "DeepSeek 聊天助手 - 会话管理、消息发送、模式切换、附件支持",
@@ -17,7 +13,7 @@
   "main": "index.ts",
   "name": "xbrowser-plugin-deepseek",
   "peerDependencies": {
-    "@dyyz1993/xcli-core": ">=1.0.0"
+    "@dyyz1993/xcli-core": "^0.23.0"
   },
   "type": "module",
   "version": "3.0.2",
@@ -43,6 +39,10 @@
     "tags": [
       "deepseek"
     ],
-    "version": "3.0.2"
+    "version": "3.0.2",
+    "permissions": [
+      "network"
+    ],
+    "requiresLogin": true
   }
 }

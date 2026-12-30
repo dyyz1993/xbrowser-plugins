@@ -1,11 +1,10 @@
 {
-  "_marketplace": {
-    "slug": "pexels",
-    "url": "https://marketplace.xbrowser.dev"
-  },
   "author": "dyyz1993",
+  "devDependencies": {
+    "@xbrowser/plugin-kit": "^0.1.2"
+  },
   "dependencies": {
-    "zod": "^3.24.0"
+    "zod": "^3.25.76"
   },
   "description": "Pexels - Free stock photos and videos",
   "keywords": [
@@ -17,7 +16,7 @@
   "main": "index.ts",
   "name": "xbrowser-plugin-pexels",
   "peerDependencies": {
-    "@dyyz1993/xcli-core": ">=1.0.0"
+    "@dyyz1993/xcli-core": "^0.23.0"
   },
   "type": "module",
   "version": "3.0.0",
@@ -30,7 +29,9 @@
     "name": "pexels",
     "requiresLogin": false,
     "site": "https://www.pexels.com",
-    "sites": [],
+    "sites": [
+      "https://www.pexels.com"
+    ],
     "slug": "pexels",
     "tags": [
       "pexels"

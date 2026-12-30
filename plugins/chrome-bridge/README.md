@@ -21,7 +21,7 @@ xbrowser CLI ──HTTP──> bridge server（独立进程，WS :9346 / HTTP :9
 
 1. 浏览器打开 `chrome://extensions/`
 2. 右上角打开「开发者模式」
-3. 点「加载已解压的扩展程序」→ 选择本仓库的 `.xcli/plugins/login-bridge/extension/` 目录
+3. 点「加载已解压的扩展程序」→ 选择本仓库的 `plugins/login-bridge/extension/` 目录
 4. 扩展徽标显示 `ON`（绿）即已连入 bridge
 
 ## 服务脚本在哪（2026-12-05 起）
@@ -60,7 +60,10 @@ xbrowser chrome-bridge open https://juejin.cn                   # 打开页面
 xbrowser chrome-bridge exec --cmd evaluate --args '{"expression":"document.title"}'
 xbrowser chrome-bridge exec --cmd click --args '{"selector":"#btn"}'
 xbrowser chrome-bridge exec --cmd fill --args '{"selector":"#q","value":"搜索词"}'
-xbrowser chrome-bridge exec --cmd tabs                          # 列出所有 tab
+xbrowser chrome-bridge tabs                                     # 列出所有 tab（标出所属任务组 groupId/task）
+xbrowser chrome-bridge tabs --task mytask                       # 只看 mytask 任务组的 tab
+xbrowser chrome-bridge finish --task mytask                     # 只收尾 mytask 任务组（不带参数只列组，--all 全关）
+xbrowser chrome-bridge exec --cmd tabs                          # 原始命令：列出 tab（可加 --task <名> 过滤）
 xbrowser chrome-bridge exec --cmd screenshot                    # 可视区截图（base64）
 ```
 

@@ -11,8 +11,8 @@ import {
 import { buildMediaDownload } from '@xbrowser/plugin-kit/media-plugin-template';
 import { sessionTips } from '@xbrowser/plugin-kit/page-context';
 
-type Page = import('../types').Page;
-type Response = import('../types').Response;
+type Page = import('@xbrowser/plugin-kit/types').Page;
+type Response = import('@xbrowser/plugin-kit/types').Response;
 
 const MUREKA_URL = 'https://www.mureka.cn';
 const CREATE_URL = 'https://www.mureka.cn/create';
@@ -408,10 +408,9 @@ export default function (xcli: XCLIAPI): void {
         .describe('同步等待秒数（如 --wait 120），不传则异步提交'),
     }),
     examples: [
-      { cmd: 'xbrowser mureka create --prompt "轻快的钢琴曲" --cdp 9221', description: '简易模式异步' },
-      { cmd: 'xbrowser mureka create --prompt "欢快的流行曲" --wait 120 --cdp 9221', description: '简易模式同步等待' },
+      { cmd: 'xbrowser mureka create --prompt "轻快的钢琴曲" --cdp 9221', description: '异步提交' },
+      { cmd: 'xbrowser mureka create --prompt "欢快的流行曲" --wait 120 --cdp 9221', description: '同步等待' },
       { cmd: 'xbrowser mureka create --prompt "古风歌曲" --mode 自定义 --lyric "明月几时有" --style 古风 --cdp 9221', description: '自定义模式' },
-      { cmd: 'xbrowser mureka create --prompt "轻音乐" --model O2 --wait 90 --cdp 9221', description: '指定模型' },
     ],
     handler: async (params, ctx) => {
       try {
@@ -905,7 +904,6 @@ export default function (xcli: XCLIAPI): void {
         if (params.url && params.url.includes('static-web.mureka.cn')) {
           tips.push('⚠️ Mureka 下载限制说明:');
           tips.push('  • V9/V10 模型歌曲下载需消耗 20 金币/首');
-          tips.push('  • V8 模型歌曲可免费下载（创建时指定 --model V8）');
           tips.push('  • 当前账户金币可通过"听歌得金币"活动获取');
           tips.push('  • 或使用 --format curl 获取命令后在浏览器中手动下载');
         }

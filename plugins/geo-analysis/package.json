@@ -1,8 +1,4 @@
 {
-  "_marketplace": {
-    "slug": "geo-analysis",
-    "url": "https://marketplace.xbrowser.dev"
-  },
   "author": "dyyz1993",
   "category": "analytics",
   "commands": [
@@ -44,7 +40,7 @@
     }
   ],
   "dependencies": {
-    "zod": "^3.24.0"
+    "zod": "^3.25.76"
   },
   "description": "GEO 外链排名分析插件 - 一键搜索所有 AI 搜索引擎，提取引用外链，按域名/平台聚合排名，生成发帖策略报告",
   "keywords": [
@@ -61,7 +57,7 @@
   "main": "index.ts",
   "name": "xbrowser-plugin-geo-analysis",
   "peerDependencies": {
-    "@dyyz1993/xcli-core": ">=1.0.0"
+    "@dyyz1993/xcli-core": "^0.23.0"
   },
   "repository": "https://github.com/dyyz1993/xbrowser",
   "sites": [
@@ -100,6 +96,11 @@
     "tags": [
       "geo-analysis"
     ],
-    "version": "4.0.1"
+    "version": "4.0.1",
+    "permissions": [
+      "filesystem-write",
+      "filesystem-read"
+    ],
+    "requiresLogin": true
   }
 }

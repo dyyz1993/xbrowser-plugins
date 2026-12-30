@@ -7,8 +7,8 @@ import type { PluginPage, PluginElementHandle } from '@xbrowser/plugin-kit/types
 import { checkRefusal } from '@xbrowser/plugin-kit/refusal-detect';
 import { sessionTips } from '@xbrowser/plugin-kit/page-context';
 
-type Page = import('../types').Page;
-type Response = import('../types').Response;
+type Page = import('@xbrowser/plugin-kit/types').Page;
+type Response = import('@xbrowser/plugin-kit/types').Response;
 
 const QWEN_URL = 'https://www.qianwen.com';
 
@@ -512,7 +512,7 @@ export default function (xcli: XCLIAPI): void {
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => reject(new Error('捕获认证参数超时（10s），请确认已登录')), 10000);
 
-      const handler = (request: import('../types').Request) => {
+      const handler = (request: import('@xbrowser/plugin-kit/types').Request) => {
         const url = request.url();
         if (url.includes('chat2-api.qianwen.com') && url.includes('ut=')) {
           const queryString = url.split('?')[1];

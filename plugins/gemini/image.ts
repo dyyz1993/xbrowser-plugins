@@ -2,7 +2,7 @@ import { z } from 'zod/v4';
 import type { CommandContext } from '@dyyz1993/xcli-core';
 import { ok, fail } from '@dyyz1993/xcli-core';
 
-type Page = import('../types').Page;
+type Page = import('@xbrowser/plugin-kit/types').Page;
 
 interface ImageHelpers {
   clickImageMode: (page: Page) => Promise<boolean>;

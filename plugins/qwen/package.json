@@ -1,12 +1,8 @@
 {
-  "_marketplace": {
-    "slug": "qwen",
-    "url": "https://marketplace.xbrowser.dev"
-  },
   "author": "XBrowser Team",
   "dependencies": {
     "@xbrowser/plugin-kit": "^0.1.0",
-    "zod": "^3.24.0"
+    "zod": "^3.25.76"
   },
   "description": "千问 (Qwen) - AI 图片生成",
   "keywords": [
@@ -22,7 +18,7 @@
   "main": "index.ts",
   "name": "xbrowser-plugin-qwen",
   "peerDependencies": {
-    "@dyyz1993/xcli-core": ">=1.0.0"
+    "@dyyz1993/xcli-core": "^0.23.0"
   },
   "type": "module",
   "version": "1.0.1",
@@ -44,6 +40,11 @@
     "tags": [
       "qwen"
     ],
-    "version": "1.0.1"
+    "version": "1.0.1",
+    "permissions": [
+      "filesystem-read",
+      "network"
+    ],
+    "requiresLogin": true
   }
 }

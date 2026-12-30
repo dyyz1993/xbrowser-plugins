@@ -1,0 +1,16 @@
+XBrowser plugin: kimi
+
+This site was registered during the OpenCLI migration.
+Upstream: https://github.com/jackwener/OpenCLI
+Copyright 2025 jackwener
+Licensed under the Apache License, Version 2.0.
+
+The XBrowser site scaffold in xbrowser-plugins commit
+897eb4e526d30f4367130f0536f4dc4ad7adf037
+contained no command handlers. XBrowser contributors added the first
+commands in commit 4195bca96b5e5e4dec17db7e6e24c35392c85899.
+This attribution records the scaffold's history. It does not establish
+the origin of each subsequent implementation.
+
+See LICENSE for the Apache-2.0 terms covering upstream material and
+the MIT terms covering original XBrowser contributions.

@@ -1,4 +1,4 @@
-import type { Page } from '../../plugins/types.js';
+import type { Page } from '@xbrowser/plugin-kit/types';
 import { describe, expect, it, vi } from 'vitest';
 import { loginWithHandoff } from '@xbrowser/plugin-kit/login-handoff';
 import { HumanWaitRequiredError } from '../helpers/human-wait.js';

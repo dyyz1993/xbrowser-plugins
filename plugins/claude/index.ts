@@ -3,7 +3,7 @@ import { ok, fail } from '@dyyz1993/xcli-core';
 import { z } from 'zod/v4';
 import { buildTips, createAttachmentUploadOptions, handleChatAttachments, uploadFilesPreferClipboard } from '@xbrowser/plugin-kit/ai-chat-base';
 
-type Page = import('../types').Page;
+type Page = import('@xbrowser/plugin-kit/types').Page;
 
 const CLAUDE_URL = 'https://claude.ai';
 

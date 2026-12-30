@@ -9,8 +9,8 @@ import {
 } from '@xbrowser/plugin-kit/media-contract';
 import { sessionTips } from '@xbrowser/plugin-kit/page-context';
 
-type Page = import('../types').Page;
-type Response = import('../types').Response;
+type Page = import('@xbrowser/plugin-kit/types').Page;
+type Response = import('@xbrowser/plugin-kit/types').Response;
 
 const SUNO_URL = 'https://suno.com';
 const CREATE_URL = 'https://suno.com/create';

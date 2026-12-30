@@ -1,9 +1,20 @@
+// Adapted from OpenCLI for the XBrowser plugin runtime. See NOTICE and LICENSE.
 import { z } from 'zod/v4';
 import type { XCLIAPI } from '@dyyz1993/xcli-core';
 import { ok, fail } from '@dyyz1993/xcli-core';
 import type { JsonObject } from '@xbrowser/plugin-kit/json-types';
 import { fetchJson } from '@xbrowser/plugin-kit/api-fetch';
 
+const searchResponse = z.object({
+  query: z.object({
+    search: z.array(z.object({
+      title: z.string().min(1),
+      pageid: z.number(),
+      snippet: z.string().optional(),
+      wordcount: z.number().optional(),
+    })),
+  }),
+});
 
 const searchResult = z.array(z.object({
   rank: z.number(),
@@ -51,21 +62,35 @@ export default function (xcli: XCLIAPI): void {
     scope: 'project',
     parameters: z.object({
       query: z.string().describe('Search query'),
-            limit: z.coerce.number().optional().default(20).describe('Max results')
+      limit: z.coerce.number().optional().default(20).describe('Max results')
     }),
     handler: async (p, _ctx) => {
       const url = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(p.query)}&format=json&srlimit=${p.limit || 20}`;
-            const data = await fetchJson(url) as JsonObject;
-            const results = (((data as Record<string, Record<string, unknown>> | undefined)?.query?.search as Record<string, unknown>[] | undefined) ?? []).map((r: Record<string, unknown>, i: number) => ({
-              rank: i + 1,
-              title: r.title ?? '',
-              snippet: ((r.snippet as string | undefined)?.replace(/<[^>]+>/g, '')) ?? '',
-              pageId: r.pageid ?? 0,
-              wordCount: r.wordcount ?? 0,
-              url: `https://en.wikipedia.org/wiki/${encodeURIComponent(((r.title as string) ?? '').replace(/ /g, '_'))}`,
-            }));
-            if (results.length === 0) return fail(`No Wikipedia articles matched "${p.query}"`);
-            return ok(results);
+      let body: unknown;
+      try {
+        body = await fetchJson(url);
+      } catch (error) {
+        // Never echo the query string in an error recorded by another tool.
+        const status = error instanceof Error && error.message.match(/^HTTP \d{3}\b/)?.[0];
+        return fail(status ? `Wikipedia fetch failed (${status})` : 'Wikipedia fetch failed');
+      }
+      if (body && typeof body === 'object' && ('error' in body || 'errors' in body)) {
+        return fail('Wikipedia rejected the search request');
+      }
+      const response = searchResponse.safeParse(body);
+      if (!response.success) return {
+        ...fail('Unexpected Wikipedia search response'), data: { code: 'RESPONSE_SCHEMA_MISMATCH' },
+      };
+      const hits = response.data.query.search;
+      if (hits.length === 0) return fail('No Wikipedia articles matched this query');
+      return ok(hits.map((row, i) => ({
+        rank: i + 1,
+        title: row.title,
+        snippet: row.snippet?.replace(/<[^>]+>/g, '') ?? '',
+        pageId: row.pageid,
+        wordCount: row.wordcount ?? 0,
+        url: `https://en.wikipedia.org/wiki/${encodeURIComponent(row.title.replace(/ /g, '_'))}`,
+      })));
     },
   });
   site.command('summary', {

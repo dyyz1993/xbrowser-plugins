@@ -50,7 +50,7 @@ export interface RemoteLookup {
   status: number | null;
   /** Version on the market, or null when it could not be determined. */
   version: string | null;
-  /** True only when the market answered 404 (or 200 without a version): the plugin is new. */
+  /** True only when the market answered 404: the plugin is new. */
   notFound: boolean;
   /** Short description when the request failed for a reason other than "not found". */
   error?: string;
@@ -78,6 +78,10 @@ export interface RunOptions {
   only?: string[];
   /** Print what would be published without uploading. */
   dryRun?: boolean;
+  /** Require a matching receipt and verify publicly approved versions by GET. */
+  verifyPublic?: boolean;
+  /** Injected clock for simulating the rate and cache windows in tests. */
+  wait?: (ms: number) => Promise<void>;
   /** Injected for tests; defaults to the global fetch. */
   fetchImpl?: FetchLike;
   /** Injected for tests; defaults to console. */
@@ -92,6 +96,13 @@ export interface RunSummary {
   wouldPublish: string[];
   /** Uploaded successfully (`slug@version(status)`); always empty in dry-run. */
   published: string[];
+  pending: string[];
+  /** Existing submissions and moderation decisions, never uploaded again. */
+  awaiting: string[];
+  rejected: string[];
+  removed: string[];
+  verified: string[];
+  unverified: string[];
   /** `slug@local（线上 remote）` for plugins not above the market version. */
   skipped: string[];
   /** `slug（reason）` for plugins whose market version could not be determined; never uploaded. */
@@ -141,3 +152,6 @@ export function publishOne(
   options: { url: string; token: string; fetchImpl?: FetchLike; tmpDir?: string },
 ): Promise<Record<string, unknown>>;
 export function run(options: RunOptions): Promise<RunSummary>;
+
+export function readMarketMaterials(dir: string, pkg: PluginPackage): { readme: string; changelog: string };
+export function readCommandDocs(dir: string, pkg: PluginPackage): Array<{ name: string; description: string }>;

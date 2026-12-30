@@ -1,3 +1,4 @@
+import type {} from '@xbrowser/plugin-kit/types';
 import { z } from 'zod/v4';
 import type { XCLIAPI, CommandContext } from '@dyyz1993/xcli-core';
 import { ok } from '@dyyz1993/xcli-core';
