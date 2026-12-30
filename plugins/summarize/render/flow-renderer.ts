@@ -12,7 +12,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import type { Topic } from '@xbrowser/plugin-kit/types';
+import type { Topic } from '../types.js';
 import { renderTopicTemplate } from './template.js';
 
 /** 渲染选项。 */

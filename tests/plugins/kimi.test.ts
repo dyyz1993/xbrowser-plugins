@@ -16,7 +16,7 @@ function createMockPage(opts: { editorFound?: boolean; noReply?: boolean } = {})
     ),
     waitForTimeout: vi.fn(),
     keyboard: { press: vi.fn() },
-    evaluate: vi.fn((expr: string) => {
+    evaluate: vi.fn((expr: string): Promise<unknown> => {
       // 轮询回复（含 innerText 读取）：稳定返回固定文本
       if (expr.includes('innerText')) {
         return opts.noReply ? Promise.resolve('') : Promise.resolve('这是 Kimi 的回复');
@@ -55,6 +55,20 @@ describe('kimi plugin', () => {
           requiresLogin: true,
         }),
       );
+    });
+
+    it('检查编辑器状态，只接受 Kimi 页面且不会发出消息', async () => {
+      const [config] = mockXcli.createSite.mock.calls[0] as unknown as [{ isLogin: (ctx: object) => Promise<boolean> }];
+      const page = createMockPage();
+      expect(await config.isLogin({})).toBe(false);
+      page.url.mockReturnValue('https://example.com/?next=www.kimi.com');
+      expect(await config.isLogin({ page })).toBe(false);
+      expect(page.evaluate).not.toHaveBeenCalled();
+      page.url.mockReturnValue('https://www.kimi.com/chat');
+      page.evaluate.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+      expect(await config.isLogin({ page })).toBe(false);
+      expect(await config.isLogin({ page })).toBe(true);
+      expect(page.keyboard.press).not.toHaveBeenCalled();
     });
 
     it('注册 chat 命令，含 description/parameters/handler', () => {
@@ -103,10 +117,19 @@ describe('kimi plugin', () => {
       );
     });
 
+    it('离开 Kimi 后不输入消息', async () => {
+      const h = getHandler();
+      const page = createMockPage();
+      page.url.mockReturnValue('https://example.com/?site=kimi.com');
+      await expect(h.handler({ message: 'hi' }, { page })).rejects.toThrow('页面已跳转');
+      expect(page.evaluate).not.toHaveBeenCalled();
+      expect(page.keyboard.press).not.toHaveBeenCalled();
+    });
+
     it('非 kimi 页面时先导航', async () => {
       const h = getHandler();
       const page = createMockPage();
-      page.url.mockReturnValue('https://example.com');
+      page.url.mockReturnValueOnce('https://example.com');
       await h.handler({ message: 'hi', timeout: 15 }, { page });
       expect(page.goto).toHaveBeenCalledWith('https://www.kimi.com');
     });

@@ -8,7 +8,7 @@ import { createMediaTask, mediaTaskResultSchema } from '@xbrowser/plugin-kit/med
 import { checkLoggedIn } from '@xbrowser/plugin-kit/publishing/login-probe';
 import { sessionTips } from '@xbrowser/plugin-kit/page-context';
 
-type Page = import('../types').Page;
+type Page = import('@xbrowser/plugin-kit/types').Page;
 
 type WanxRegion = 'auto' | 'cn' | 'intl';
 

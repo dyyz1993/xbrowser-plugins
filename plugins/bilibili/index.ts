@@ -11,7 +11,7 @@ export default function (xcli: XCLIAPI): void {
     description: 'B站 - 视频搜索、动态发布、评论、点赞与图片搜索',
     requiresLogin: false,
     isLogin: async (ctx) => {
-      const page = (ctx as unknown as Record<string, unknown>).page as import('../types').Page | null;
+      const page = (ctx as unknown as Record<string, unknown>).page as import('@xbrowser/plugin-kit/types').Page | null;
       if (!page) return false;
       try {
         const url = page.url();
@@ -393,7 +393,7 @@ export default function (xcli: XCLIAPI): void {
   // ─── login/logout ──────────────────────────────
 
   site.login(async (ctx) => {
-    const page = (ctx as unknown as Record<string, unknown>).page as import('../types').Page | undefined;
+    const page = (ctx as unknown as Record<string, unknown>).page as import('@xbrowser/plugin-kit/types').Page | undefined;
     console.log('⚠️  请使用 --cdp 参数连接到已登录 bilibili 的浏览器');
     console.log('     xbrowser bilibili search --query "测试" --cdp http://localhost:9221');
     if (page) {

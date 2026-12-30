@@ -1,0 +1,3 @@
+[
+  {"name":"search","description":"搜索 Bloomberg 财经新闻，返回标题、摘要、时间、链接","parameters":[{"name":"--query","type":"string","required":true,"description":"搜索关键词"},{"name":"--limit","type":"number","required":false,"default":10}],"output":[{"name":"query","type":"string","required":true},{"name":"count","type":"number","required":true},{"name":"results","type":"array","required":true}],"examples":[{"cmd":"xbrowser bloomberg search --query \"Apple\"","description":"搜索 Apple 相关新闻"}],"loginRequired":"none"}
+]

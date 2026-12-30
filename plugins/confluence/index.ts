@@ -1,8 +1,11 @@
+// The OpenCLI migration added a site scaffold. Commands followed later. See NOTICE and LICENSE.
 import { z } from 'zod/v4';
 import type { XCLIAPI } from '@dyyz1993/xcli-core';
 import { ok, fail } from '@dyyz1993/xcli-core';
 import type { JsonObject } from '@xbrowser/plugin-kit/json-types';
 import { fetchJson } from '@xbrowser/plugin-kit/api-fetch';
+
+const listResponse = z.array(z.looseObject({ id: z.string(), title: z.string() }));
 
 const pageResult = z.array(z.object({
   id: z.string(),
@@ -22,14 +25,23 @@ const searchResult = z.array(z.object({
 export default function (xcli: XCLIAPI): void {
   const site = xcli.createSite({
     name: 'confluence',
-    url: 'https://xxx.atlassian.net/wiki',
+    url: 'https://www.atlassian.com/software/confluence',
     description: 'Confluence - 团队文档',
     requiresLogin: true,
+    // Project commands authenticate with the API, not a browser session.
+    isLogin: async (ctx) => 'auth' in connection(ctx),
   });
 
-  function baseUrl(ctx: Record<string, unknown>): string {
-    const domain = (ctx.domain as string) || (ctx.cdpEndpoint as string) || 'xxx.atlassian.net';
-    return `https://${domain}/wiki`;
+  // Keep host and credentials paired. A browser debugging URL is never an API tenant.
+  function connection(ctx: object): { error: string } | { base: string; auth: string } {
+    const explicit = 'authorization' in ctx || 'domain' in ctx;
+    const auth = explicit ? ('authorization' in ctx && ctx.authorization) : process.env.ATLASSIAN_AUTHORIZATION;
+    const domain = explicit ? ('domain' in ctx && ctx.domain) : process.env.ATLASSIAN_DOMAIN;
+    if (typeof auth !== 'string' || !auth.trim()) return { error: '需要 Authorization，请配置 ATLASSIAN_AUTHORIZATION' };
+    if (typeof domain !== 'string' || !/^(?!xxx\.)[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.atlassian\.net$/i.test(domain)) {
+      return { error: '请设置 ATLASSIAN_DOMAIN 为实际的团队域名，如 team.atlassian.net' };
+    }
+    return { base: `https://${domain}/wiki`, auth };
   }
 
   site.command('pages', {
@@ -42,15 +54,19 @@ export default function (xcli: XCLIAPI): void {
       limit: z.coerce.number().optional().default(10).describe('返回数量'),
     }),
     handler: async (p, ctx) => {
-      const ctxAny = ctx as unknown as Record<string, unknown>;
-      const auth = ctxAny.authorization as string | undefined;
-      if (!auth) return fail('需要 Authorization header（Bearer token 或 Basic auth）');
-      const base = baseUrl(ctxAny);
-      const cql = p.space ? `space="${p.space}" AND type=page` : 'type=page';
-      const url = `${base}/rest/api/content?cql=${encodeURIComponent(cql)}&limit=${p.limit ?? 10}`;
+      const config = connection(ctx);
+      if ('error' in config) return fail(config.error);
+      const { base, auth } = config;
+      const cql = p.space ? `space=${JSON.stringify(p.space)} AND type=page` : 'type=page';
+      const url = `${base}/rest/api/content/search?expand=space&cql=${encodeURIComponent(cql)}&limit=${p.limit ?? 10}`;
       try {
         const data = await fetchJson(url, { headers: { Authorization: auth } }) as JsonObject;
-        const results = ((data?.results as Record<string, unknown>[]) ?? []).map((r: Record<string, unknown>) => ({
+        if (data?.errorMessages || data?.errors) return fail('服务拒绝了查询，请核对访问权限与查询条件');
+        const items = listResponse.safeParse(data?.results);
+        if (!items.success) return {
+          ...fail('服务返回的列表结构与预期不符'), data: { code: 'RESPONSE_SCHEMA_MISMATCH' },
+        };
+        const results = items.data.map((r: Record<string, unknown>) => ({
           id: String(r.id ?? ''),
           title: String(r.title ?? ''),
           space: String((r.space as Record<string, unknown>)?.key ?? ''),
@@ -72,14 +88,18 @@ export default function (xcli: XCLIAPI): void {
       limit: z.coerce.number().optional().default(10).describe('返回数量'),
     }),
     handler: async (p, ctx) => {
-      const ctxAny = ctx as unknown as Record<string, unknown>;
-      const auth = ctxAny.authorization as string | undefined;
-      if (!auth) return fail('需要 Authorization header');
-      const base = baseUrl(ctxAny);
-      const url = `${base}/rest/api/content/search?cql=${encodeURIComponent(`text~"${p.query}"`)}&limit=${p.limit ?? 10}`;
+      const config = connection(ctx);
+      if ('error' in config) return fail(config.error);
+      const { base, auth } = config;
+      const url = `${base}/rest/api/content/search?cql=${encodeURIComponent(`text~${JSON.stringify(p.query)}`)}&limit=${p.limit ?? 10}`;
       try {
         const data = await fetchJson(url, { headers: { Authorization: auth } }) as JsonObject;
-        const results = ((data?.results as Record<string, unknown>[]) ?? []).map((r: Record<string, unknown>) => ({
+        if (data?.errorMessages || data?.errors) return fail('服务拒绝了查询，请核对访问权限与查询条件');
+        const items = listResponse.safeParse(data?.results);
+        if (!items.success) return {
+          ...fail('服务返回的列表结构与预期不符'), data: { code: 'RESPONSE_SCHEMA_MISMATCH' },
+        };
+        const results = items.data.map((r: Record<string, unknown>) => ({
           id: String(r.id ?? ''),
           title: String(r.title ?? ''),
           type: String(r.type ?? ''),

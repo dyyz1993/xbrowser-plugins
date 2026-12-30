@@ -76,6 +76,13 @@ describe('wikipedia plugin', () => {
 
   // ─── search ───
   describe('search command', () => {
+    it('reports an HTTP failure without exposing the query or flagging structural drift', async () => {
+      globalThis.fetch = vi.fn(async () => new Response('temporary', { status: 503 }));
+      const result = await getHandler('search')({ query: 'private-test', limit: 1 }, {});
+      expect(result).toMatchObject({ success: false, message: expect.stringContaining('HTTP 503') });
+      expect(JSON.stringify(result)).not.toMatch(/private-test|RESPONSE_SCHEMA_MISMATCH/);
+    });
+
     it('should return formatted search results', async () => {
       const handler = getHandler('search');
       mockJsonFetch({
@@ -107,6 +114,22 @@ describe('wikipedia plugin', () => {
       const result = await handler({ query: 'node', limit: 5 }, {}) as Record<string, unknown>;
       const first = (result.data as unknown[])[0] as Record<string, unknown>;
       expect(first.url).toBe('https://en.wikipedia.org/wiki/Node_JS');
+    });
+
+    it('distinguishes missing search data from an empty query and API errors', async () => {
+      const search = () => getHandler('search')({ query: 'sample', limit: 2 }, {});
+      for (const body of [null, {}, { query: {} }, { query: { search: {} } }, { query: { search: [{}] } }]) {
+        mockJsonFetch({ 'api.php': body });
+        expect(await search()).toMatchObject({ success: false, data: { code: 'RESPONSE_SCHEMA_MISMATCH' } });
+      }
+      for (const body of [{ query: { search: [] } }, { error: { code: 'ratelimited' } }, { errors: [{}] }]) {
+        mockJsonFetch({ 'api.php': body });
+        const result = await search();
+        expect(result).toMatchObject({ success: false });
+        expect(result).not.toMatchObject({ data: { code: 'RESPONSE_SCHEMA_MISMATCH' } });
+      }
+      mockJsonFetch({ 'api.php': { query: { search: [{ title: 'Restored', pageid: 7 }] } } });
+      expect(await search()).toMatchObject({ success: true, data: [{ title: 'Restored', pageId: 7 }] });
     });
 
     it('should return fail when no results', async () => {

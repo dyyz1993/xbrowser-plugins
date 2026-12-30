@@ -1,0 +1,3 @@
+[
+  {"name":"search","description":"搜索大众点评商户","parameters":[{"name":"--keyword","type":"string","required":true,"description":"搜索关键词（如 \"火锅\"、\"海底捞\"）"},{"name":"--city-id","type":"number","required":false,"description":"城市 ID（10=北京）","default":10},{"name":"--limit","type":"number","required":false,"description":"返回数量","default":20}],"loginRequired":"none","output":[{"name":"[].rank","type":"number","required":true},{"name":"[].name","type":"string","required":true},{"name":"[].reviews","type":"string","required":true},{"name":"[].price","type":"string","required":true},{"name":"[].url","type":"string","required":true}],"examples":[{"cmd":"xbrowser dianping search --keyword \"咖啡\" --limit 5","description":"大众点评商户用法示例"}]}
+]

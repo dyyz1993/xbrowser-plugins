@@ -249,13 +249,8 @@ export interface CookieRow {
   samesite: number | null;
 }
 
-interface SqliteDatabase {
-  prepare: (sql: string) => { all: (...args: unknown[]) => unknown[]; get: (...args: unknown[]) => unknown };
-  close: () => void;
-}
-
 export async function readCookieRows(tmpDb: string): Promise<{ rows: CookieRow[]; dbVersion: number }> {
-  let sqlite: { DatabaseSync: new (path: string) => SqliteDatabase };
+  let sqlite: typeof import('node:sqlite');
   try {
     sqlite = await import('node:sqlite');
   } catch {

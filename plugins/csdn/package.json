@@ -1,12 +1,8 @@
 {
-  "_marketplace": {
-    "slug": "csdn",
-    "url": "https://marketplace.xbrowser.dev"
-  },
   "author": "dyyz1993",
   "dependencies": {
     "@xbrowser/plugin-kit": "^0.1.0",
-    "zod": "^3.24.0"
+    "zod": "^3.25.76"
   },
   "description": "CSDN SEO 外链 - 中文技术平台 (DA 80+, 百度排名 #1)",
   "keywords": [
@@ -18,7 +14,7 @@
   "main": "index.ts",
   "name": "xbrowser-plugin-csdn",
   "peerDependencies": {
-    "@dyyz1993/xcli-core": ">=1.0.0"
+    "@dyyz1993/xcli-core": "^0.23.0"
   },
   "type": "module",
   "version": "4.0.3",
@@ -44,6 +40,11 @@
       "developer",
       "knowledge"
     ],
-    "version": "4.0.3"
+    "version": "4.0.3",
+    "permissions": [
+      "shell",
+      "filesystem-read",
+      "network"
+    ]
   }
 }

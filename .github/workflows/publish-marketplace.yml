@@ -32,7 +32,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
   publish:
+    needs: verify
     name: Publish plugins
     runs-on: ubuntu-latest
     # 脚本只用 Node 内置模块和系统 tar，不需要 pnpm install。候选插件逐个上传，单个秒级；
@@ -45,7 +51,7 @@ jobs:
           node-version: 22
       - name: Publish plugins to marketplace
         env:
-          XBROWSER_MARKETPLACE_TOKEN: ${{ secrets.XBROWSER_MARKETPLACE_TOKEN }}
+          XBROWSER_MARKETPLACE_TOKEN: ${{ inputs.dry_run != true && secrets.XBROWSER_MARKETPLACE_TOKEN || '' }}
           # workflow_dispatch 的两个输入；push 触发时都是空的
           XBROWSER_PUBLISH_ONLY: ${{ inputs.only }}
           XBROWSER_PUBLISH_DRY_RUN: ${{ inputs.dry_run == true && '1' || '' }}

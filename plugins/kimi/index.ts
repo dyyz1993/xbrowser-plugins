@@ -1,3 +1,5 @@
+// The OpenCLI migration added a site scaffold. Commands followed later. See NOTICE and LICENSE.
+import type {} from '@xbrowser/plugin-kit/types';
 import type { XCLIAPI } from '@dyyz1993/xcli-core';
 import type { PageLike } from '@xbrowser/plugin-kit/page-types';
 import { z } from 'zod/v4';
@@ -15,6 +17,13 @@ import { z } from 'zod/v4';
  */
 const EDITOR_SEL = ".chat-input-editor, .ProseMirror, [contenteditable='true']";
 
+function onKimi(url: string): boolean {
+  try {
+    const origin = new URL(url).origin;
+    return origin === 'https://www.kimi.com' || origin === 'https://kimi.com';
+  } catch { return false; }
+}
+
 const chatResult = z.object({
   response: z.string(),
   durationMs: z.number(),
@@ -26,26 +35,39 @@ export default function (xcli: XCLIAPI): void {
     url: 'https://www.kimi.com',
     description: 'Kimi AI 助手（chat 对话）',
     requiresLogin: true,
+    isLogin: async (ctx) => {
+      const page = ctx.page as PageLike | undefined;
+      if (!page || !onKimi(page.url())) return false;
+      try {
+        await page.waitForSelector(EDITOR_SEL, { timeout: 5000 });
+        return await page.evaluate<boolean>(`(() => {
+          const controls = document.querySelectorAll('button, a, [role=button]');
+          return !Array.from(controls).some(el => el.getClientRects().length &&
+            /^(登录|登录或注册|log in|sign in)$/i.test(el.textContent.trim()));
+        })()`);
+      } catch { return false; }
+    },
   });
 
   site.command('chat', {
     description: '发送消息并等待 Kimi 回复',
     result: chatResult,
     scope: 'browser',
+    loginRequired: 'required',
     parameters: z.object({
       message: z.string().describe('消息内容'),
       timeout: z.number().optional().describe('等待回复超时秒数（默认 60）'),
     }),
     examples: [
-      { cmd: 'xbrowser kimi chat "你好"', description: '发送消息' },
-      { cmd: 'xbrowser kimi chat "分析这段代码" --timeout 120', description: '长回复加大超时' },
+      { cmd: 'xbrowser kimi chat --message "你好"', description: '发送消息' },
+      { cmd: 'xbrowser kimi chat --message "分析这段代码" --timeout 120', description: '长回复加大超时' },
     ],
     handler: async (params: { message: string; timeout?: number }, ctx) => {
       const page = ctx.page as PageLike | undefined;
       if (!page) throw new Error('需要浏览器页面');
 
       // 1. 确保在 kimi 首页
-      if (!String(page.url()).includes('kimi.com')) {
+      if (!onKimi(page.url())) {
         await page.goto('https://www.kimi.com');
         await page.waitForTimeout(4000);
       }
@@ -56,6 +78,8 @@ export default function (xcli: XCLIAPI): void {
         .then(() => true)
         .catch(() => false);
       if (!editorReady) throw new Error('kimi 编辑器未找到（可能未登录或站点改版）');
+
+      if (!onKimi(page.url())) throw new Error('Kimi 页面已跳转，请检查登录状态后重试');
 
       // 3. 记录现有回复块数量（用于识别新回复）
       const before = Number(

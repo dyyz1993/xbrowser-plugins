@@ -1,0 +1,3 @@
+[
+  {"name":"hot-rank","description":"同花顺热股榜","parameters":[{"name":"--limit","type":"number","required":false,"description":"返回数量","default":20}],"loginRequired":"none","output":[{"name":"[].rank","type":"string","required":true},{"name":"[].name","type":"string","required":true},{"name":"[].changePercent","type":"string","required":true},{"name":"[].heat","type":"string","required":true},{"name":"[].tags","type":"string","required":true}],"examples":[{"cmd":"xbrowser ths hot-rank --limit 5","description":"同花顺热股用法示例"}]}
+]

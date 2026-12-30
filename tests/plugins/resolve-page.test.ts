@@ -4,7 +4,7 @@ import { resolvePage } from '@xbrowser/plugin-kit/resolve-page';
 
 describe('resolvePage', () => {
   it('returns the page without a CDP tip when cdpEndpoint is present', () => {
-    const page = {} as import('../../plugins/types.js').Page;
+    const page = {} as import('@xbrowser/plugin-kit/types').Page;
     expect(resolvePage({ page, cdpEndpoint: 'x' } as CommandContext)).toEqual({
       page,
       tips: [],
@@ -12,7 +12,7 @@ describe('resolvePage', () => {
   });
 
   it('suggests CDP when no endpoint is present', () => {
-    const page = {} as import('../../plugins/types.js').Page;
+    const page = {} as import('@xbrowser/plugin-kit/types').Page;
     expect(resolvePage({ page } as CommandContext)).toEqual({
       page,
       tips: ['建议使用 --cdp 9221 连接 Chrome 浏览器以获取登录态'],

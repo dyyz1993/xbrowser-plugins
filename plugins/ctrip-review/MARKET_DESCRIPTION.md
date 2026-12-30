@@ -2,14 +2,20 @@
 
 > 携程景点评论爬取
 
+<!-- xbrowser:commands -->
+部分操作需要登录或服务凭据。请先核对目标账号与每条命令的要求。
+插件没有列出额外权限，安装前仍需检查源码和本地访问报告。
+
 ## 命令
 
-- `reviews` — 爬取携程景点评论，自动翻页（Ant Design 分页）
+- `reviews` 爬取携程景点评论，自动翻页（Ant Design 分页）
 
-## 使用
+## 查看用法
 
-```bash
-xbrowser --cdp 9221 ctrip-review <command> [options]
+安装后可查看参数和返回字段。以下命令只显示说明。
+
+```sh
+xbrowser plugin schema ctrip-review --json
+xbrowser ctrip-review reviews --help
 ```
-
-本插件无需登录即可使用。
+<!-- /xbrowser:commands -->

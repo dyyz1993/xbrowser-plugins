@@ -1,0 +1,3 @@
+[
+  {"name":"news","description":"Get BBC News headlines","parameters":[{"name":"--limit","type":"number","required":false,"description":"Max results","default":20}],"loginRequired":"none","output":[{"name":"[].rank","type":"number","required":true},{"name":"[].title","type":"string","required":true},{"name":"[].description","type":"string","required":true},{"name":"[].author","type":"string","required":true},{"name":"[].publishedAt","type":"string","required":true},{"name":"[].url","type":"string","required":true},{"name":"[].source","type":"string","required":true}],"examples":[{"cmd":"xbrowser bbc news --limit 5","description":"BBC 新闻用法示例"}]}
+]

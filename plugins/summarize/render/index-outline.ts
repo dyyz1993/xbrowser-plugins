@@ -9,7 +9,7 @@
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { FlowFrontmatter } from '@xbrowser/plugin-kit/types';
+import type { FlowFrontmatter } from '../types.js';
 
 /** intent → 大类分组映射。 */
 const INTENT_CATEGORY: Record<string, string> = {

@@ -1,12 +1,8 @@
 {
-  "_marketplace": {
-    "slug": "bilibili",
-    "url": "https://marketplace.xbrowser.dev"
-  },
   "author": "dyyz1993",
   "dependencies": {
     "@xbrowser/plugin-kit": "^0.1.0",
-    "zod": "^3.24.0"
+    "zod": "^3.25.76"
   },
   "description": "B站 - 视频搜索、动态发布、评论、点赞与图片搜索",
   "keywords": [
@@ -21,7 +17,7 @@
   "main": "index.ts",
   "name": "xbrowser-plugin-bilibili",
   "peerDependencies": {
-    "@dyyz1993/xcli-core": ">=1.0.0"
+    "@dyyz1993/xcli-core": "^0.23.0"
   },
   "type": "module",
   "version": "1.0.0",

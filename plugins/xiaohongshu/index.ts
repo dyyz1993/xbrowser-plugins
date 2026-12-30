@@ -2,8 +2,8 @@ import type { XCLIAPI } from '@dyyz1993/xcli-core';
 import { ok, fail } from '@dyyz1993/xcli-core';
 import { z } from 'zod/v4';
 
-type Page = import('../types').Page;
-type Response = import('../types').Response;
+type Page = import('@xbrowser/plugin-kit/types').Page;
+type Response = import('@xbrowser/plugin-kit/types').Response;
 
 const SSR_VARIABLE_TO_FRAMEWORK: Record<string, string> = {
   __NEXT_DATA__: 'Next.js',
@@ -241,7 +241,7 @@ export default function (xcli: XCLIAPI): void {
     requiresLogin: true,
     isLogin: async (ctx) => {
       const ctxAny = ctx as unknown as Record<string, unknown>;
-      const page = ctxAny.page as import('../types').Page;
+      const page = ctxAny.page as import('@xbrowser/plugin-kit/types').Page;
       if (!page) return true;
       try {
         const url = page.url();
@@ -608,7 +608,7 @@ export default function (xcli: XCLIAPI): void {
       timestamp: z.number(),
     }),
     handler: async (params, ctx) => {
-      const page = (ctx as unknown as Record<string, unknown>).page as import('../types').Page;
+      const page = (ctx as unknown as Record<string, unknown>).page as import('@xbrowser/plugin-kit/types').Page;
       if (!page) throw new Error('需要浏览器页面');
       try {
         await page.goto('https://www.xiaohongshu.com/search_result?keyword=' + encodeURIComponent(params.query) + '&source=web_search_result_notes', { waitUntil: 'networkidle', timeout: params.timeout });

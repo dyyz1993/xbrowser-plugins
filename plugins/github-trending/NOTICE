@@ -1,0 +1,13 @@
+XBrowser plugin: github-trending
+
+This plugin contains work adapted from OpenCLI.
+Upstream: https://github.com/jackwener/OpenCLI
+Copyright 2025 jackwener
+Licensed under the Apache License, Version 2.0.
+
+Modifications by dyyz1993 include adapting the command definitions and
+integration to the XBrowser plugin runtime. The migration is recorded in
+xbrowser-plugins commit 897eb4e526d30f4367130f0536f4dc4ad7adf037.
+
+See LICENSE for the Apache-2.0 terms covering the upstream portions and
+the MIT terms covering the original XBrowser contributions.

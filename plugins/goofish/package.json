@@ -1,14 +1,15 @@
 {
   "name": "xbrowser-plugin-goofish",
   "version": "1.0.0",
+  "license": "MIT",
   "main": "index.ts",
   "type": "module",
   "dependencies": {
     "@xbrowser/plugin-kit": "^0.1.0",
-    "zod": "^3.24.0"
+    "zod": "^3.25.76"
   },
   "peerDependencies": {
-    "@dyyz1993/xcli-core": ">=1.0.0"
+    "@dyyz1993/xcli-core": "^0.23.0"
   },
   "xbrowser": {
     "name": "goofish",
@@ -22,6 +23,10 @@
       "search",
       "detail",
       "order"
+    ],
+    "sites": [
+      "https://www.goofish.com"
     ]
-  }
+  },
+  "description": "闲鱼（goofish.com）搜索与下单自动化"
 }

@@ -51,7 +51,7 @@ export const extendedSearchParams = {
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
-type Page = import('../types').Page;
+type Page = import('./types.js').Page;
 
 /** Scroll the page to load more content */
 export async function scrollPage(page: Page, times: number, delay = 800): Promise<void> {

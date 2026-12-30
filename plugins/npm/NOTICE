@@ -1,0 +1,15 @@
+XBrowser plugin: npm
+
+The registry queries (search, package, downloads) were adapted from OpenCLI.
+Upstream: https://github.com/jackwener/OpenCLI
+Copyright 2025 jackwener
+Licensed under the Apache License, Version 2.0.
+
+XBrowser contributors adapted the command definitions and query handlers
+to the XBrowser plugin runtime in xbrowser-plugins commit
+897eb4e526d30f4367130f0536f4dc4ad7adf037.
+The three token-management commands were added separately in commit
+da9298dca56de06350b8fbe9f30d6088211bb3ee.
+
+See LICENSE for the Apache-2.0 terms covering upstream material and
+the MIT terms covering original XBrowser contributions.

@@ -1,13 +1,14 @@
 {
   "name": "xbrowser-plugin-login-state",
   "version": "1.1.2",
+  "license": "MIT",
   "main": "index.ts",
   "type": "module",
   "dependencies": {
-    "zod": "^3.24.0"
+    "zod": "^3.25.76"
   },
   "peerDependencies": {
-    "@dyyz1993/xcli-core": ">=1.0.0"
+    "@dyyz1993/xcli-core": "^0.23.0"
   },
   "xbrowser": {
     "name": "login-state",
@@ -20,6 +21,15 @@
     "commands": [
       "export",
       "run"
+    ],
+    "permissions": [
+      "shell",
+      "filesystem-write",
+      "filesystem-read",
+      "cookies"
+    ],
+    "sites": [
+      "https://127.0.0.1"
     ]
   },
   "description": "离线提取本机浏览器登录态：无锁快照 Cookies 库 + Keychain 解密 → Playwright storageState"

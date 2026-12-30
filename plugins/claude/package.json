@@ -1,12 +1,8 @@
 {
-  "_marketplace": {
-    "slug": "claude",
-    "url": "https://marketplace.xbrowser.dev"
-  },
   "author": "XBrowser Team",
   "dependencies": {
     "@xbrowser/plugin-kit": "^0.1.0",
-    "zod": "^3.24.0"
+    "zod": "^3.25.76"
   },
   "description": "Claude (Anthropic) - 会话管理、消息发送、联网搜索",
   "keywords": [
@@ -21,7 +17,7 @@
   "main": "index.ts",
   "name": "xbrowser-plugin-claude",
   "peerDependencies": {
-    "@dyyz1993/xcli-core": ">=1.0.0"
+    "@dyyz1993/xcli-core": "^0.23.0"
   },
   "type": "module",
   "version": "3.0.2",
@@ -44,6 +40,10 @@
     "tags": [
       "claude"
     ],
-    "version": "3.0.2"
+    "version": "3.0.2",
+    "permissions": [
+      "network"
+    ],
+    "requiresLogin": true
   }
 }

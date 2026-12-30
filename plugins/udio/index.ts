@@ -11,8 +11,8 @@ import {
 import { buildMediaDownload } from '@xbrowser/plugin-kit/media-plugin-template';
 import { sessionTips } from '@xbrowser/plugin-kit/page-context';
 
-type Page = import('../types').Page;
-type Response = import('../types').Response;
+type Page = import('@xbrowser/plugin-kit/types').Page;
+type Response = import('@xbrowser/plugin-kit/types').Response;
 
 const UDIO_URL = 'https://www.udio.com';
 const CREATE_URL = 'https://www.udio.com/create';

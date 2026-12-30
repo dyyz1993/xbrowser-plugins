@@ -1,12 +1,8 @@
 {
-  "_marketplace": {
-    "slug": "facebook",
-    "url": "https://marketplace.xbrowser.dev"
-  },
   "author": "dyyz1993",
   "dependencies": {
     "@xbrowser/plugin-kit": "^0.1.0",
-    "zod": "^3.24.0"
+    "zod": "^3.25.76"
   },
   "description": "Facebook 图片搜索 & 社交互动（发帖/点赞/评论/分享）",
   "keywords": [
@@ -18,7 +14,7 @@
   "main": "index.ts",
   "name": "xbrowser-plugin-facebook",
   "peerDependencies": {
-    "@dyyz1993/xcli-core": ">=1.0.0"
+    "@dyyz1993/xcli-core": "^0.23.0"
   },
   "type": "module",
   "version": "3.0.0",
@@ -35,7 +31,9 @@
     "name": "facebook",
     "requiresLogin": true,
     "site": "https://www.facebook.com",
-    "sites": [],
+    "sites": [
+      "https://www.facebook.com"
+    ],
     "slug": "facebook",
     "tags": [
       "facebook"

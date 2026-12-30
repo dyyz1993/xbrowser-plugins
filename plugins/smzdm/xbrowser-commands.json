@@ -1,0 +1,3 @@
+[
+  {"name":"hot","description":"获取值得买好价信息","parameters":[{"name":"--filter","type":"string","required":false,"description":"分类（如 all, haitao, shishang）"},{"name":"--limit","type":"number","required":false,"description":"返回数量","default":30}],"loginRequired":"none","output":[{"name":"[].rank","type":"number","required":true},{"name":"[].title","type":"string","required":true},{"name":"[].price","type":"string","required":true},{"name":"[].mall","type":"string","required":true},{"name":"[].url","type":"string","required":true}],"examples":[{"cmd":"xbrowser smzdm hot --limit 5","description":"什么值得买用法示例"}]}
+]

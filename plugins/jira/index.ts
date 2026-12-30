@@ -1,8 +1,11 @@
+// The OpenCLI migration added a site scaffold. Commands followed later. See NOTICE and LICENSE.
 import { z } from 'zod/v4';
 import type { XCLIAPI } from '@dyyz1993/xcli-core';
 import { ok, fail } from '@dyyz1993/xcli-core';
 import type { JsonObject } from '@xbrowser/plugin-kit/json-types';
 import { fetchJson } from '@xbrowser/plugin-kit/api-fetch';
+
+const listResponse = z.array(z.looseObject({ key: z.string(), fields: z.looseObject({}) }));
 
 const issueResult = z.array(z.object({
   key: z.string(),
@@ -17,14 +20,23 @@ const issueResult = z.array(z.object({
 export default function (xcli: XCLIAPI): void {
   const site = xcli.createSite({
     name: 'jira',
-    url: 'https://xxx.atlassian.net',
+    url: 'https://www.atlassian.com/software/jira',
     description: 'Jira - 项目管理',
     requiresLogin: true,
+    // Project commands authenticate with the API, not a browser session.
+    isLogin: async (ctx) => 'auth' in connection(ctx),
   });
 
-  function baseUrl(ctx: Record<string, unknown>): string {
-    const domain = (ctx.domain as string) || (ctx.cdpEndpoint as string) || 'xxx.atlassian.net';
-    return `https://${domain}`;
+  // Keep host and credentials paired. A browser debugging URL is never an API tenant.
+  function connection(ctx: object): { error: string } | { base: string; auth: string } {
+    const explicit = 'authorization' in ctx || 'domain' in ctx;
+    const auth = explicit ? ('authorization' in ctx && ctx.authorization) : process.env.ATLASSIAN_AUTHORIZATION;
+    const domain = explicit ? ('domain' in ctx && ctx.domain) : process.env.ATLASSIAN_DOMAIN;
+    if (typeof auth !== 'string' || !auth.trim()) return { error: '需要 Authorization，请配置 ATLASSIAN_AUTHORIZATION' };
+    if (typeof domain !== 'string' || !/^(?!xxx\.)[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.atlassian\.net$/i.test(domain)) {
+      return { error: '请设置 ATLASSIAN_DOMAIN 为实际的团队域名，如 team.atlassian.net' };
+    }
+    return { base: `https://${domain}`, auth };
   }
 
   site.command('issues', {
@@ -33,19 +45,23 @@ export default function (xcli: XCLIAPI): void {
     loginRequired: 'required',
     result: issueResult,
     parameters: z.object({
-      jql: z.string().optional().describe('JQL 查询语句，默认按创建时间倒序'),
+      jql: z.string().optional().describe('JQL 查询语句，默认查询近 30 天创建的事项，按创建时间倒序'),
       limit: z.coerce.number().optional().default(10).describe('返回数量'),
     }),
     handler: async (p, ctx) => {
-      const ctxAny = ctx as unknown as Record<string, unknown>;
-      const auth = ctxAny.authorization as string | undefined;
-      if (!auth) return fail('需要 Authorization header（Bearer token 或 Basic auth）');
-      const base = baseUrl(ctxAny);
-      const jql = p.jql || 'ORDER BY created DESC';
-      const url = `${base}/rest/api/3/search?jql=${encodeURIComponent(jql)}&maxResults=${p.limit ?? 10}`;
+      const config = connection(ctx);
+      if ('error' in config) return fail(config.error);
+      const { base, auth } = config;
+      const jql = p.jql || 'created >= -30d ORDER BY created DESC';
+      const url = `${base}/rest/api/3/search/jql?fields=summary,status,assignee,priority,issuetype&jql=${encodeURIComponent(jql)}&maxResults=${p.limit ?? 10}`;
       try {
         const data = await fetchJson(url, { headers: { Authorization: auth } }) as JsonObject;
-        const issues = ((data?.issues as Record<string, unknown>[]) ?? []).map((issue: Record<string, unknown>) => {
+        if (data?.errorMessages || data?.errors) return fail('服务拒绝了查询，请核对访问权限与查询条件');
+        const items = listResponse.safeParse(data?.issues);
+        if (!items.success) return {
+          ...fail('服务返回的列表结构与预期不符'), data: { code: 'RESPONSE_SCHEMA_MISMATCH' },
+        };
+        const issues = items.data.map((issue: Record<string, unknown>) => {
           const fields = issue.fields as Record<string, unknown> | undefined;
           return {
             key: String(issue.key ?? ''),
@@ -83,14 +99,17 @@ export default function (xcli: XCLIAPI): void {
       key: z.string().describe('Issue key，如 PROJ-123'),
     }),
     handler: async (p, ctx) => {
-      const ctxAny = ctx as unknown as Record<string, unknown>;
-      const auth = ctxAny.authorization as string | undefined;
-      if (!auth) return fail('需要 Authorization header');
-      const base = baseUrl(ctxAny);
-      const url = `${base}/rest/api/3/issue/${p.key}`;
+      const config = connection(ctx);
+      if ('error' in config) return fail(config.error);
+      const { base, auth } = config;
+      const url = `${base}/rest/api/3/issue/${encodeURIComponent(p.key)}`;
       try {
         const data = await fetchJson(url, { headers: { Authorization: auth } }) as JsonObject;
-        const fields = data?.fields as Record<string, unknown> | undefined;
+        if (data?.errorMessages || data?.errors) return fail('服务拒绝了查询，请核对访问权限与事项编号');
+        if (typeof data?.key !== 'string' || !data.fields || typeof data.fields !== 'object' || Array.isArray(data.fields)) {
+          return { ...fail('Jira 事项结构与预期不符'), data: { code: 'RESPONSE_SCHEMA_MISMATCH' } };
+        }
+        const fields = data.fields as Record<string, unknown>;
         return ok({
           key: String(data?.key ?? p.key),
           summary: String(fields?.summary ?? ''),

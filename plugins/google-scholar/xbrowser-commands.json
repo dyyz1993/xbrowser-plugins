@@ -1,0 +1,3 @@
+[
+  {"name":"search","description":"Search Google Scholar articles","parameters":[{"name":"--query","type":"string","required":true,"description":"Search query"},{"name":"--limit","type":"number","required":false,"description":"Max results","default":20}],"loginRequired":"none","output":[{"name":"[].rank","type":"number","required":true},{"name":"[].title","type":"string","required":true},{"name":"[].authors","type":"string","required":true},{"name":"[].snippet","type":"string","required":true},{"name":"[].url","type":"string","required":true}],"examples":[{"cmd":"xbrowser google-scholar search --query \"urban ecology\" --limit 5","description":"Google 学术用法示例"}]}
+]

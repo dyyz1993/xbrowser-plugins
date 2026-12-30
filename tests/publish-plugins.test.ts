@@ -28,27 +28,13 @@ import type {
   RunOptions,
 } from '../scripts/publish-plugins.mjs';
 
-/**
- * 本仓库没有装 @types/node，import Node 内置模块在 typecheck 里会报 TS2307——
- * 和 tests/、plugins/ 下其它用到 Node 的文件一样，属于已有的历史错误。
- * 只压制下面这几行 import（导进来的都是 any），本文件其余部分照常检查。
- * 装上 @types/node 之后，这些 @ts-expect-error 会因为没有可压制的错误而报错，届时删掉即可。
- */
-// @ts-expect-error 本仓库没有 @types/node
 import { execFile } from 'node:child_process';
-// @ts-expect-error 本仓库没有 @types/node
 import { Buffer } from 'node:buffer';
-// @ts-expect-error 本仓库没有 @types/node
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-// @ts-expect-error 本仓库没有 @types/node
 import { createServer } from 'node:http';
-// @ts-expect-error 本仓库没有 @types/node
 import { tmpdir } from 'node:os';
-// @ts-expect-error 本仓库没有 @types/node
 import { join } from 'node:path';
-// @ts-expect-error 本仓库没有 @types/node
 import process from 'node:process';
-// @ts-expect-error 本仓库没有 @types/node
 import { fileURLToPath } from 'node:url';
 
 const ROOT: string = fileURLToPath(new URL('..', import.meta.url));
@@ -84,7 +70,9 @@ function makePlugin(root: string, name: string, spec: PluginSpec = {}): string {
   mkdirSync(dir, { recursive: true });
   const slug = spec.slug === undefined ? name : spec.slug;
   const version = spec.version ?? '1.0.0';
-  for (const f of spec.files ?? MARKET_FILES) writeFileSync(join(dir, f), `# ${f}\n`);
+  for (const f of spec.files ?? MARKET_FILES) {
+    writeFileSync(join(dir, f), f === 'CHANGELOG.md' ? `## [${version}]\n\n- Update ${name}\n` : `# ${f}\n`);
+  }
   writeFileSync(join(dir, 'index.ts'), 'export default function () {}\n');
   writeFileSync(join(dir, 'README.md'), `# ${name}\n`);
   writeFileSync(
@@ -98,7 +86,7 @@ function makePlugin(root: string, name: string, spec: PluginSpec = {}): string {
       author: 'tester',
       license: 'MIT',
       keywords: ['keyword'],
-      xbrowser: slug ? { slug, version, commands: ['run'], tags: ['tag'] } : undefined,
+      xbrowser: slug ? { slug, version, commands: ['run'], commandsDocs: [{ name: 'run', description: 'Run the example' }], tags: ['tag'] } : undefined,
       ...spec.pkg,
     }),
   );
@@ -246,7 +234,7 @@ function listTar(file: string): Promise<string[]> {
 
 /** 和脚本无关的第二种算法（WebCrypto），用来核对 checksum。 */
 async function sha256Hex(bytes: Buffer): Promise<string> {
-  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  const digest = await crypto.subtle.digest('SHA-256', new Uint8Array(bytes));
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
@@ -263,28 +251,13 @@ interface FakeServer {
   close(): Promise<void>;
 }
 
-/** node:http 的类型在本仓库不可用（没装 @types/node），只写这里用得到的部分。 */
-interface FakeRequest {
-  method?: string;
-  url?: string;
-  headers: Record<string, string | undefined>;
-  on(event: 'data', listener: (chunk: Buffer) => void): unknown;
-  on(event: 'end', listener: () => void): unknown;
-}
-
-interface FakeResponse {
-  statusCode: number;
-  setHeader(name: string, value: string): unknown;
-  end(body?: string): unknown;
-}
-
 async function startFakeServer(
   remotes: Record<string, string> = {},
   behavior: { echoTokenOnPublish?: boolean } = {},
 ): Promise<FakeServer> {
   const gets: string[] = [];
   const posts: FakeServer['posts'] = [];
-  const server = createServer((req: FakeRequest, res: FakeResponse) => {
+  const server = createServer((req, res) => {
     const chunks: Buffer[] = [];
     req.on('data', (chunk: Buffer) => chunks.push(chunk));
     req.on('end', () => {
@@ -360,8 +333,8 @@ async function runCli(args: string[], env: Record<string, string | undefined>): 
     execFile(
       process.execPath,
       [SCRIPT, ...args],
-      { cwd: ROOT, env: childEnv, stdio: ['ignore', 'pipe', 'pipe'], timeout: 60_000 },
-      (err: (Error & { code?: number | string }) | null, stdout: string, stderr: string) => {
+      { cwd: ROOT, env: childEnv, timeout: 60_000 },
+      (err, stdout, stderr) => {
         // 起不来、超时这类不是退出码的失败记成 -1，用例照样判失败
         const code = err ? (typeof err.code === 'number' ? err.code : -1) : 0;
         resolve({ code, stdout, stderr });
@@ -437,6 +410,16 @@ describe('deciding what to publish', () => {
     notFound: false,
     ...fields,
   });
+
+  it.each(['01.2.3', '2.0.0-rc.1', '2.0.0+local', '2.0.0junk', '9000000000000000.0.0'])(
+    'never treats unsupported release %s as a newer version or a new listing',
+    version => {
+      expect(versionGt(version, '1.0.0')).toBe(false);
+      expect(versionGt('3.0.0', version)).toBe(false);
+      expect(decide(candidate, remote({ version })).action).toBe('unknown');
+      expect(decide({ ...candidate, version }, remote({ ok: false, status: 404, notFound: true })).action).toBe('unknown');
+    },
+  );
 
   it('publishes when the local version is higher than the market', () => {
     expect(decide(candidate, remote({ version: '1.0.0' })).action).toBe('publish');
@@ -641,7 +624,7 @@ describe('failures and the token', () => {
     expect(h.registry.posts).toEqual([]);
   });
 
-  it('a single failure does not block the others; one success is enough to pass', async () => {
+  it('a single failure does not block others and still fails the release', async () => {
     const h = harness({}, (post) =>
       post.metadata.slug === 'alpha'
         ? { status: 500, body: { success: false, error: 'boom' } }
@@ -658,7 +641,7 @@ describe('failures and the token', () => {
     expect(summary.published.map((s) => s.split('@')[0])).toEqual(['beta']);
     expect(summary.failed).toEqual(['alpha']);
     expect(summary.forbidden).toEqual(['gamma']);
-    expect(summary.exitCode).toBe(0);
+    expect(summary.exitCode).toBe(1);
   });
 
   it('exits non-zero when every upload fails', async () => {
@@ -727,11 +710,10 @@ describe('what gets uploaded', () => {
       npmPackage: 'xbrowser-plugin-demo',
       seoDescription: 'seo text',
       storageType: 'r2',
-      skipDocsValidation: true,
     });
   });
 
-  it('falls back to the xbrowser.author / keywords / MIT when package.json lacks the fields', () => {
+  it('falls back to the xbrowser.author / keywords / UNLICENSED when package.json lacks the fields', () => {
     const pkg: PluginPackage = {
       version: '1.0.0',
       keywords: ['kw'],
@@ -741,7 +723,7 @@ describe('what gets uploaded', () => {
       name: 'demo',
       slug: 'demo',
       author: 'Meta Author',
-      license: 'MIT',
+      license: 'UNLICENSED',
       tags: ['kw'],
     });
     expect(buildMetadata({ version: '1.0.0', xbrowser: { slug: 'demo' } }).author).toBe('Unknown');
@@ -749,11 +731,16 @@ describe('what gets uploaded', () => {
 
   it('uploads a multipart body to /api/plugins/publish with a sha256 checksum of the tarball', async () => {
     const h = harness();
-    h.plugin('alpha', { version: '1.2.3' });
+    h.plugin('alpha', { version: '1.2.3', extra: {
+      'MARKET_DESCRIPTION.md': '# First plugin',
+      'CHANGELOG.md': '# Changes\n\n## [1.2.3]\n\n- New command\n\n## [1.2.2]\n\n- Old command',
+    } });
 
     await run(h.options());
 
     const post = h.registry.posts[0];
+    expect(post.metadata.readme).toBe('# First plugin');
+    expect(post.metadata.changelog).toBe('[1.2.3]\n\n- New command');
     expect(post.url).toBe('https://market.test/api/plugins/publish');
     expect(post.authorization).toBe(`Bearer ${TOKEN}`);
     expect(post.fileName).toBe('alpha-1.2.3.tar.gz');
@@ -958,5 +945,55 @@ describe('the command line', () => {
     expect(result.stderr).toContain('查不到线上版本');
     expect(result.stderr).not.toContain('上架失败');
     expect(`${result.stdout}\n${result.stderr}`).not.toContain('dummy-cli-token');
+  });
+});
+
+describe('release boundaries', () => {
+  it('keeps both bridges on the same publication path as other plugins', () => {
+    const h = harness();
+    h.plugin('chrome-bridge');
+    h.plugin('login-bridge');
+    h.plugin('example');
+    expect(findPublishablePlugins(join(h.dir, 'plugins')).map(c => c.slug)).toEqual(['chrome-bridge', 'example', 'login-bridge']);
+  });
+
+  it('dry runs can read public versions without credentials',async()=>{
+    const h=harness();
+    h.plugin('first');
+    const summary=await run(h.options({dryRun:true,token:''}));
+    expect(summary.exitCode).toBe(0);
+    expect(summary.wouldPublish).toEqual(['first@1.0.0']);
+    expect(h.registry.posts).toHaveLength(0);
+  });
+
+  it.each([{}, { version: '' }, {slug:'x', version:'bad'}, {slug:'different', version:'1.0.0'}])(
+    'treats an incomplete or mismatched 200 as an unknown version: %o', async data=>{
+      const lookup=await lookupRemote('x',{url:'https://market.test',fetchImpl:async()=>Response.json({success:true,data})});
+      expect(lookup).toMatchObject({ok:false,notFound:false,version:null});
+    }
+  );
+
+  it.each([false, true])('rejects empty material, stale changelogs and missing attribution, dryRun=%s', async dryRun => {
+    const h = harness();
+    h.plugin('blank', { extra: { 'MARKET_DESCRIPTION.md': ' \n' } });
+    h.plugin('empty', { extra: { LICENSE: '' } });
+    h.plugin('stale', { extra: { 'CHANGELOG.md': '## [0.1.0]\n- Old' } });
+    h.plugin('header', { extra: { 'CHANGELOG.md': '## [1.0.0]\n\n## [0.1.0]\n- Old' } });
+    h.plugin('unlicensed', { pkg: { license: 'UNLICENSED' } });
+    h.plugin('port', { pkg: { license: '(MIT AND Apache-2.0)' }, extra: { LICENSE: 'MIT License\nApache License' } });
+    const summary = await run(h.options({ dryRun }));
+    expect(summary.exitCode).toBe(1);
+    expect(summary.failed).toEqual(['blank', 'empty', 'header', 'port', 'stale', 'unlicensed']);
+    expect(summary.wouldPublish).toEqual([]);
+    expect(h.registry.posts).toHaveLength(0);
+  });
+
+  it('refuses incomplete documentation even during a dry run',async()=>{
+    const h=harness();
+    h.plugin('first',{extra:{'xbrowser-commands.json':'[]'}});
+    const summary=await run(h.options({dryRun:true}));
+    expect(summary.exitCode).toBe(1);
+    expect(summary.failed).toEqual(['first']);
+    expect(summary.wouldPublish).toEqual([]);
   });
 });

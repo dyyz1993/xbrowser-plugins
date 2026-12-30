@@ -1,3 +1,5 @@
+// The OpenCLI migration added a site scaffold. Commands followed later. See NOTICE and LICENSE.
+import type {} from '@xbrowser/plugin-kit/types';
 import type { XCLIAPI } from '@dyyz1993/xcli-core';
 import type { PageLike } from '@xbrowser/plugin-kit/page-types';
 import { z } from 'zod/v4';

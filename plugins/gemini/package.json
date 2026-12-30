@@ -3,13 +3,14 @@
   "version": "1.2.2",
   "description": "Google Gemini AI 助手 — 对话、图片生成、音乐生成、文件分析",
   "type": "module",
+  "license": "MIT",
   "main": "index.ts",
   "dependencies": {
     "@xbrowser/plugin-kit": "^0.1.0",
-    "zod": "^3.24.0"
+    "zod": "^3.25.76"
   },
   "peerDependencies": {
-    "@dyyz1993/xcli-core": ">=1.0.0"
+    "@dyyz1993/xcli-core": "^0.23.0"
   },
   "xbrowser": {
     "description": "Google Gemini AI 助手",
@@ -25,17 +26,31 @@
     "commands": [
       "list",
       "chat",
-      "new",
-      "open",
-      "image",
-      "model",
       "music",
-      "music-status"
+      "music-status",
+      "login",
+      "usage",
+      "task-open",
+      "task-close",
+      "task-list",
+      "generate-image",
+      "generate-video",
+      "history-list",
+      "history-download-video",
+      "download-video"
     ],
     "sites": [
       "gemini"
     ],
-    "site": "https://gemini.google.com"
+    "site": "https://gemini.google.com",
+    "permissions": [
+      "shell",
+      "filesystem-write",
+      "filesystem-read",
+      "network",
+      "clipboard"
+    ],
+    "requiresLogin": true
   },
   "keywords": [
     "xbrowser",

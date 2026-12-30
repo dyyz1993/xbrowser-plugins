@@ -3,6 +3,7 @@
   "version": "4.1.2",
   "description": "XBrowser 抖音数据采集插件 - 支持视频评论、用户评论、作品统计、AI 字幕提取等功能",
   "type": "module",
+  "license": "MIT",
   "main": "index.ts",
   "keywords": [
     "xbrowser",
@@ -18,10 +19,10 @@
   ],
   "dependencies": {
     "@xbrowser/plugin-kit": "^0.1.0",
-    "zod": "^3.24.0"
+    "zod": "^3.25.76"
   },
   "peerDependencies": {
-    "@dyyz1993/xcli-core": ">=1.0.0"
+    "@dyyz1993/xcli-core": "^0.23.0"
   },
   "xbrowser": {
     "site": "https://www.douyin.com",
@@ -33,7 +34,8 @@
       "comments",
       "user-comments",
       "search",
-      "ai-subtitle"
+      "ai-subtitle",
+      "download"
     ],
     "slug": "douyin",
     "name": "douyin",
@@ -43,10 +45,14 @@
     "tags": [
       "douyin"
     ],
-    "sites": []
-  },
-  "_marketplace": {
-    "slug": "douyin",
-    "url": "https://marketplace.xbrowser.dev"
+    "sites": [
+      "https://www.douyin.com"
+    ],
+    "permissions": [
+      "shell",
+      "filesystem-write",
+      "filesystem-read",
+      "network"
+    ]
   }
 }

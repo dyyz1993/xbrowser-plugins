@@ -1,0 +1,3 @@
+[
+  {"name":"search-image","description":"花瓣网图片搜索","parameters":[{"name":"--query","type":"string","required":true,"description":"Search query"},{"name":"--limit","type":"number","required":false,"default":10},{"name":"--timeout","type":"number","required":false,"default":20000}],"output":[{"name":"query","type":"string","required":true},{"name":"engine","type":"string","required":true},{"name":"results","type":"array","required":true},{"name":"total","type":"number","required":false},{"name":"timestamp","type":"string | number","required":false}],"examples":[{"cmd":"xbrowser huaban search-image --query \"中式庭院\" --limit 5","description":"花瓣网图片搜索用法示例"}]}
+]

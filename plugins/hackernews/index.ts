@@ -1,21 +1,92 @@
+// Adapted from OpenCLI for the XBrowser plugin runtime. See NOTICE and LICENSE.
 import { z } from 'zod/v4';
 import type { XCLIAPI } from '@dyyz1993/xcli-core';
 import { ok, fail } from '@dyyz1993/xcli-core';
 import type { JsonObject } from '@xbrowser/plugin-kit/json-types';
 import { fetchJson } from '@xbrowser/plugin-kit/api-fetch';
 
-/** HN API item shape (top/new/best/ask stories share this form). */
-interface HnItem {
-  id?: number;
-  title?: string;
-  score?: number;
-  by?: string;
-  descendants?: number;
-  url?: string;
-  time?: number;
-  text?: string;
+const storyIds = z.array(z.number().int().positive());
+const liveStory = z.object({
+  id: z.number().int().positive(),
+  title: z.string().min(1),
+  score: z.number().nullish(),
+  by: z.string().nullish(),
+  descendants: z.number().nullish(),
+  url: z.string().nullish(),
+});
+
+const algoliaResponse = z.object({
+  hits: z.array(z.object({
+    objectID: z.union([z.string().min(1), z.number().int()]),
+    title: z.string().nullish(),
+    story_title: z.string().nullish(),
+    author: z.string().nullish(),
+    points: z.number().nullish(),
+    num_comments: z.number().nullish(),
+    url: z.string().nullish(),
+    story_url: z.string().nullish(),
+  })),
+});
+
+function serviceError(body: unknown) {
+  return body !== null && typeof body === 'object' && (
+    'error' in body || 'errors' in body || ('message' in body && !('hits' in body))
+  );
 }
 
+function unexpected(field: string) {
+  return { ...fail(`Unexpected Hacker News ${field} format`), data: { code: 'RESPONSE_SCHEMA_MISMATCH' } };
+}
+
+// fetchJson can include the full query URL in its exception. Only expose the status.
+function requestFailed(error: unknown) {
+  const status = error instanceof Error && error.message.match(/^HTTP \d{3}\b/)?.[0];
+  return fail(status ? `Hacker News fetch failed (${status})` : 'Hacker News fetch failed');
+}
+
+async function stories(feed: string, limit: number) {
+  if (limit < 1) return ok([]);
+  let body: unknown;
+  try {
+    body = await fetchJson(`https://hacker-news.firebaseio.com/v0/${feed}stories.json`);
+  } catch (error) {
+    return requestFailed(error);
+  }
+  if (serviceError(body)) return fail('Hacker News rejected the feed request');
+  const ids = storyIds.safeParse(body);
+  if (!ids.success) return unexpected('story list');
+
+  // Fetch a few extras because Firebase can drop a story between the two requests.
+  let items: unknown[];
+  try {
+    items = await Promise.all(ids.data.slice(0, Math.min(limit + 10, 50))
+      .map(id => fetchJson(`https://hacker-news.firebaseio.com/v0/item/${id}.json`)));
+  } catch (error) {
+    return requestFailed(error);
+  }
+  const results = [];
+  for (const item of items) {
+    if (serviceError(item)) return fail('Hacker News rejected the item request');
+    if (item === null) continue;
+    if (typeof item === 'object' && 'deleted' in item && item.deleted === true) continue;
+    if (typeof item === 'object' && 'dead' in item && item.dead === true) continue;
+    const parsed = liveStory.safeParse(item);
+    if (!parsed.success) return unexpected('story');
+    const story = parsed.data;
+    const discussion = `https://news.ycombinator.com/item?id=${story.id}`;
+    results.push({
+      rank: results.length + 1,
+      id: story.id,
+      title: story.title,
+      score: story.score ?? 0,
+      author: story.by ?? '',
+      comments: story.descendants ?? 0,
+      url: feed === 'ask' ? discussion : story.url || discussion,
+    });
+    if (results.length >= limit) break;
+  }
+  return ok(results);
+}
 
 const storiesResult = z.array(z.object({
   rank: z.number(),
@@ -53,26 +124,7 @@ export default function (xcli: XCLIAPI): void {
     parameters: z.object({
       limit: z.coerce.number().optional().default(20).describe('Number of stories')
     }),
-    handler: async (p, _ctx) => {
-      const topIds = await fetchJson('https://hacker-news.firebaseio.com/v0/topstories.json');
-            const ids = (topIds as number[]).slice(0, Math.min((p.limit || 20) + 10, 50));
-            const items = (await Promise.all(
-              ids.map((id: number) => fetchJson(`https://hacker-news.firebaseio.com/v0/item/${id}.json`))
-            )) as HnItem[];
-            const results = items
-              .filter((item: { title?: unknown; deleted?: unknown; dead?: unknown }) => item && item.title && !item.deleted && !item.dead)
-              .slice(0, p.limit)
-              .map((item: HnItem, i: number) => ({
-                rank: i + 1,
-                id: item.id,
-                title: item.title,
-                score: item.score,
-                author: item.by,
-                comments: item.descendants ?? 0,
-                url: item.url || `https://news.ycombinator.com/item?id=${item.id}`,
-              }));
-            return ok(results);
-    },
+    handler: async (p, _ctx) => stories('top', p.limit ?? 20),
   });
   site.command('new', {
     description: 'Hacker News new stories',
@@ -82,26 +134,7 @@ export default function (xcli: XCLIAPI): void {
     parameters: z.object({
       limit: z.coerce.number().optional().default(20).describe('Number of stories')
     }),
-    handler: async (p, _ctx) => {
-      const newIds = await fetchJson('https://hacker-news.firebaseio.com/v0/newstories.json');
-            const ids = (newIds as number[]).slice(0, Math.min((p.limit || 20) + 10, 50));
-            const items = (await Promise.all(
-              ids.map((id: number) => fetchJson(`https://hacker-news.firebaseio.com/v0/item/${id}.json`))
-            )) as HnItem[];
-            const results = items
-              .filter((item: { title?: unknown; deleted?: unknown; dead?: unknown }) => item && item.title && !item.deleted && !item.dead)
-              .slice(0, p.limit)
-              .map((item: HnItem, i: number) => ({
-                rank: i + 1,
-                id: item.id,
-                title: item.title,
-                score: item.score,
-                author: item.by,
-                comments: item.descendants ?? 0,
-                url: item.url || `https://news.ycombinator.com/item?id=${item.id}`,
-              }));
-            return ok(results);
-    },
+    handler: async (p, _ctx) => stories('new', p.limit ?? 20),
   });
   site.command('best', {
     description: 'Hacker News best stories',
@@ -111,26 +144,7 @@ export default function (xcli: XCLIAPI): void {
     parameters: z.object({
       limit: z.coerce.number().optional().default(20).describe('Number of stories')
     }),
-    handler: async (p, _ctx) => {
-      const bestIds = await fetchJson('https://hacker-news.firebaseio.com/v0/beststories.json');
-            const ids = (bestIds as number[]).slice(0, Math.min((p.limit || 20) + 10, 50));
-            const items = (await Promise.all(
-              ids.map((id: number) => fetchJson(`https://hacker-news.firebaseio.com/v0/item/${id}.json`))
-            )) as HnItem[];
-            const results = items
-              .filter((item: { title?: unknown; deleted?: unknown; dead?: unknown }) => item && item.title && !item.deleted && !item.dead)
-              .slice(0, p.limit)
-              .map((item: HnItem, i: number) => ({
-                rank: i + 1,
-                id: item.id,
-                title: item.title,
-                score: item.score,
-                author: item.by,
-                comments: item.descendants ?? 0,
-                url: item.url || `https://news.ycombinator.com/item?id=${item.id}`,
-              }));
-            return ok(results);
-    },
+    handler: async (p, _ctx) => stories('best', p.limit ?? 20),
   });
   site.command('ask', {
     description: 'Hacker News Ask HN stories',
@@ -140,26 +154,7 @@ export default function (xcli: XCLIAPI): void {
     parameters: z.object({
       limit: z.coerce.number().optional().default(20).describe('Number of stories')
     }),
-    handler: async (p, _ctx) => {
-      const topIds = await fetchJson('https://hacker-news.firebaseio.com/v0/askstories.json');
-            const ids = (topIds as number[]).slice(0, Math.min((p.limit || 20) + 10, 50));
-            const items = (await Promise.all(
-              ids.map((id: number) => fetchJson(`https://hacker-news.firebaseio.com/v0/item/${id}.json`))
-            )) as HnItem[];
-            const results = items
-              .filter((item: { title?: unknown; deleted?: unknown; dead?: unknown }) => item && item.title && !item.deleted && !item.dead)
-              .slice(0, p.limit)
-              .map((item: HnItem, i: number) => ({
-                rank: i + 1,
-                id: item.id,
-                title: item.title,
-                score: item.score,
-                author: item.by,
-                comments: item.descendants ?? 0,
-                url: `https://news.ycombinator.com/item?id=${item.id}`,
-              }));
-            return ok(results);
-    },
+    handler: async (p, _ctx) => stories('ask', p.limit ?? 20),
   });
   site.command('show', {
     description: 'Hacker News Show HN stories',
@@ -169,26 +164,7 @@ export default function (xcli: XCLIAPI): void {
     parameters: z.object({
       limit: z.coerce.number().optional().default(20).describe('Number of stories')
     }),
-    handler: async (p, _ctx) => {
-      const topIds = await fetchJson('https://hacker-news.firebaseio.com/v0/showstories.json');
-            const ids = (topIds as number[]).slice(0, Math.min((p.limit || 20) + 10, 50));
-            const items = (await Promise.all(
-              ids.map((id: number) => fetchJson(`https://hacker-news.firebaseio.com/v0/item/${id}.json`))
-            )) as HnItem[];
-            const results = items
-              .filter((item: { title?: unknown; deleted?: unknown; dead?: unknown }) => item && item.title && !item.deleted && !item.dead)
-              .slice(0, p.limit)
-              .map((item: HnItem, i: number) => ({
-                rank: i + 1,
-                id: item.id,
-                title: item.title,
-                score: item.score,
-                author: item.by,
-                comments: item.descendants ?? 0,
-                url: item.url || `https://news.ycombinator.com/item?id=${item.id}`,
-              }));
-            return ok(results);
-    },
+    handler: async (p, _ctx) => stories('show', p.limit ?? 20),
   });
   site.command('jobs', {
     description: 'Hacker News job stories',
@@ -198,50 +174,38 @@ export default function (xcli: XCLIAPI): void {
     parameters: z.object({
       limit: z.coerce.number().optional().default(20).describe('Number of stories')
     }),
-    handler: async (p, _ctx) => {
-      const topIds = await fetchJson('https://hacker-news.firebaseio.com/v0/jobstories.json');
-            const ids = (topIds as number[]).slice(0, Math.min((p.limit || 20) + 10, 50));
-            const items = (await Promise.all(
-              ids.map((id: number) => fetchJson(`https://hacker-news.firebaseio.com/v0/item/${id}.json`))
-            )) as HnItem[];
-            const results = items
-              .filter((item: { title?: unknown; deleted?: unknown; dead?: unknown }) => item && item.title && !item.deleted && !item.dead)
-              .slice(0, p.limit)
-              .map((item: HnItem, i: number) => ({
-                rank: i + 1,
-                id: item.id,
-                title: item.title,
-                score: item.score,
-                author: item.by,
-                comments: item.descendants ?? 0,
-                url: item.url || `https://news.ycombinator.com/item?id=${item.id}`,
-              }));
-            return ok(results);
-    },
+    handler: async (p, _ctx) => stories('job', p.limit ?? 20),
   });
   site.command('search', {
     description: 'Search Hacker News stories by keyword (via Algolia)',
-    result: storiesResult,
+    // Algolia returns string object IDs, unlike the numeric Firebase ID.
+    result: z.array(storiesResult.element.extend({ id: z.string() })),
     loginRequired: 'none',
     scope: 'project',
     parameters: z.object({
       query: z.string().describe('Search keyword'),
-            limit: z.coerce.number().optional().default(20).describe('Number of results')
+      limit: z.coerce.number().optional().default(20).describe('Number of results')
     }),
     handler: async (p, _ctx) => {
       const url = `https://hn.algolia.com/api/v1/search?query=${encodeURIComponent(p.query)}&hitsPerPage=${p.limit || 20}`;
-            const data = await fetchJson(url) as JsonObject;
-            const hits = ((data as Record<string, unknown>).hits as unknown[] | undefined) || [];
-            const results = (hits as Record<string, unknown>[]).map((hit: { objectID?: string | number; title?: string; points?: number; author?: string; num_comments?: number; url?: string; story_url?: string }, i: number) => ({
-              rank: i + 1,
-              id: hit.objectID,
-              title: hit.title,
-              score: hit.points,
-              author: hit.author,
-              comments: hit.num_comments,
-              url: hit.url || hit.story_url || `https://news.ycombinator.com/item?id=${hit.objectID}`,
-            }));
-            return ok(results);
+            let body: unknown;
+      try {
+        body = await fetchJson(url);
+      } catch (error) {
+        return requestFailed(error);
+      }
+      if (serviceError(body)) return fail('Hacker News rejected the search request');
+      const response = algoliaResponse.safeParse(body);
+      if (!response.success) return unexpected('search results');
+      return ok(response.data.hits.map((hit, i) => ({
+        rank: i + 1,
+        id: String(hit.objectID),
+        title: hit.title ?? hit.story_title ?? '',
+        score: hit.points ?? 0,
+        author: hit.author ?? '',
+        comments: hit.num_comments ?? 0,
+        url: hit.url || hit.story_url || `https://news.ycombinator.com/item?id=${hit.objectID}`,
+      })));
     },
   });
   site.command('read', {

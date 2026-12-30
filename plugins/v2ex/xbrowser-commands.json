@@ -1,0 +1,4 @@
+[
+  {"name":"hot","description":"获取 V2EX 热门主题列表","parameters":[{"name":"--limit","type":"number","required":false,"default":20}],"output":[{"name":"count","type":"number","required":true},{"name":"results","type":"array","required":true}],"examples":[{"cmd":"xbrowser v2ex hot","description":"查看热门主题"}],"loginRequired":"none"},
+  {"name":"latest","description":"获取 V2EX 最新主题列表","parameters":[{"name":"--limit","type":"number","required":false,"default":20}],"output":[{"name":"count","type":"number","required":true},{"name":"results","type":"array","required":true}],"examples":[{"cmd":"xbrowser v2ex latest","description":"查看最新主题"}],"loginRequired":"none"}
+]

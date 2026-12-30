@@ -1,14 +1,15 @@
 {
   "name": "xbrowser-plugin-ths",
   "version": "1.0.0",
+  "license": "(MIT AND Apache-2.0)",
   "main": "index.ts",
   "type": "module",
   "dependencies": {
     "@xbrowser/plugin-kit": "^0.1.0",
-    "zod": "^3.24.0"
+    "zod": "^3.25.76"
   },
   "peerDependencies": {
-    "@dyyz1993/xcli-core": ">=1.0.0"
+    "@dyyz1993/xcli-core": "^0.23.0"
   },
   "xbrowser": {
     "name": "ths",
@@ -20,6 +21,10 @@
     "requiresLogin": false,
     "commands": [
       "hot-rank"
+    ],
+    "sites": [
+      "https://www.10jqka.com.cn"
     ]
-  }
+  },
+  "description": "同花顺 - 热股榜、行情数据"
 }

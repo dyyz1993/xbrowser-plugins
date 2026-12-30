@@ -4,11 +4,19 @@ on:
   push:
     branches: [master]
   pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
 
 jobs:
   test:
     name: Plugin tests
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      XBROWSER_BRIDGE_HTTP: http://127.0.0.1:1
+      XBROWSER_USAGE_TELEMETRY: 'off'
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -17,9 +25,11 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Typecheck
-        run: pnpm exec tsc --noEmit -p tsconfig.json || true # strict is aspirational during the migration; the suite is the gate
+      - name: Check plugin sources and tests
+        run: pnpm typecheck
+      - name: Compile every plugin in isolation
+        run: pnpm typecheck:plugins
+      - name: Match registered commands, manifests and publication docs
+        run: pnpm check:contracts
       - name: Tests
         run: pnpm vitest run
-        env:
-          XBROWSER_BRIDGE_HTTP: http://127.0.0.1:1

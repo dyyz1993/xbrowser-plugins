@@ -50,7 +50,7 @@ export interface RemoteLookup {
   status: number | null;
   /** Version on the market, or null when it could not be determined. */
   version: string | null;
-  /** True only when the market answered 404 (or 200 without a version): the plugin is new. */
+  /** True only when the market answered 404: the plugin is new. */
   notFound: boolean;
   /** Short description when the request failed for a reason other than "not found". */
   error?: string;
@@ -141,3 +141,6 @@ export function publishOne(
   options: { url: string; token: string; fetchImpl?: FetchLike; tmpDir?: string },
 ): Promise<Record<string, unknown>>;
 export function run(options: RunOptions): Promise<RunSummary>;
+
+export function readMarketMaterials(dir: string, pkg: PluginPackage): { readme: string; changelog: string };
+export function readCommandDocs(dir: string, pkg: PluginPackage): Array<{ name: string; description: string }>;

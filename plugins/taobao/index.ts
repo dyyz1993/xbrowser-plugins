@@ -154,7 +154,7 @@ export default function (xcli: XCLIAPI): void {
     requiresLogin: true,
     isLogin: async (ctx) => {
       const ctxAny = ctx as unknown as Record<string, unknown>;
-      const page = ctxAny.page as import('../types').Page;
+      const page = ctxAny.page as import('@xbrowser/plugin-kit/types').Page;
       if (!page) return true;
       try {
         const url = page.url();
@@ -1619,7 +1619,7 @@ export default function (xcli: XCLIAPI): void {
       timestamp: z.number(),
     }),
     handler: async (params, ctx) => {
-      const page = (ctx as unknown as Record<string, unknown>).page as import('../types').Page;
+      const page = (ctx as unknown as Record<string, unknown>).page as import('@xbrowser/plugin-kit/types').Page;
       if (!page) throw new Error('需要浏览器页面');
       try {
         await page.goto('https://s.taobao.com/search?q=' + encodeURIComponent(params.query), { waitUntil: 'domcontentloaded', timeout: params.timeout });
@@ -1648,7 +1648,7 @@ export default function (xcli: XCLIAPI): void {
 
   site.login(async (ctx) => {
     const page = (ctx as unknown as Record<string, unknown>).page as
-      | import('../types').Page
+      | import('@xbrowser/plugin-kit/types').Page
       | undefined;
     if (!page) return;
     await page.goto('https://login.taobao.com/');

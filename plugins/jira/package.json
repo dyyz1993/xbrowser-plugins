@@ -1,14 +1,15 @@
 {
   "name": "xbrowser-plugin-jira",
   "version": "1.0.0",
+  "license": "(MIT AND Apache-2.0)",
   "main": "index.ts",
   "type": "module",
   "dependencies": {
     "@xbrowser/plugin-kit": "^0.1.0",
-    "zod": "^3.24.0"
+    "zod": "^3.25.76"
   },
   "peerDependencies": {
-    "@dyyz1993/xcli-core": ">=1.0.0"
+    "@dyyz1993/xcli-core": "^0.23.0"
   },
   "xbrowser": {
     "name": "jira",
@@ -16,11 +17,19 @@
     "version": "1.0.0",
     "author": "dyyz1993",
     "description": "Jira - 项目管理",
-    "site": "https://xxx.atlassian.net",
+    "site": "https://www.atlassian.com/software/jira",
     "requiresLogin": true,
     "commands": [
       "issues",
       "issue"
+    ],
+    "permissions": [
+      "env-secrets",
+      "network"
+    ],
+    "sites": [
+      "https://atlassian.net"
     ]
-  }
+  },
+  "description": "Jira - 项目管理"
 }

@@ -610,7 +610,7 @@ export default function (xcli: XCLIAPI): void {
     requiresLogin: true,
     isLogin: async (ctx) => {
       // bridge 优先——登录态在用户 Chrome 里（本地 page 没登录会误判）
-      const page = (ctx as unknown as Record<string, unknown>).page as import('../types').Page | null;
+      const page = (ctx as unknown as Record<string, unknown>).page as import('@xbrowser/plugin-kit/types').Page | null;
       return checkLoggedIn('zhihu', 'https://www.zhihu.com/people/self', async () => {
         if (!page) return true;
         try {

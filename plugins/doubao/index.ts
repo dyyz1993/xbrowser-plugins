@@ -20,7 +20,7 @@ import path from 'path';
 import fs from 'fs';
 import type { PluginPage, PluginElementHandle, PluginRoute } from '@xbrowser/plugin-kit/types';
 
-type Page = import('../types').Page;
+type Page = import('@xbrowser/plugin-kit/types').Page;
 
 const DB_URL = 'https://www.doubao.com';
 
@@ -2080,7 +2080,7 @@ export default function (xcli: XCLIAPI): void {
           const timeout = (waitSeconds > 0 ? waitSeconds : 60) * 1000;
           const timer = setTimeout(() => resolve(null), timeout);
 
-          const responseHandler = async (response: import('../types').Response) => {
+          const responseHandler = async (response: import('@xbrowser/plugin-kit/types').Response) => {
             const url = response.url();
             if (url.includes('bigmusic/get_video')) {
               try {
@@ -2843,7 +2843,12 @@ export default function (xcli: XCLIAPI): void {
     examples: [
       { cmd: 'xbrowser doubao search --query "今日热搜"', description: '联网搜索' },
     ],
-    result: z.object({}).passthrough(),
+    result: z.object({
+      results: z.array(z.string()).describe('去重后的来源链接'),
+      domains: z.array(z.string()).describe('来源域名'),
+      total: z.number().describe('去重后的链接数量'),
+      tips: z.array(z.string()).describe('本次运行提示'),
+    }),
     handler: async (params, ctx) => {
       try {
         const page = ctx.page;

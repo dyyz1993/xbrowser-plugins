@@ -1,0 +1,3 @@
+[
+  {"name":"chat","description":"发送消息并等待 Kimi 回复","parameters":[{"name":"--message","type":"string","required":true,"description":"消息内容"},{"name":"--timeout","type":"number","required":false,"description":"等待回复超时秒数（默认 60）"}],"output":[{"name":"response","type":"string","required":true},{"name":"durationMs","type":"number","required":true}],"examples":[{"cmd":"xbrowser kimi chat --message \"你好\"","description":"发送消息"},{"cmd":"xbrowser kimi chat --message \"分析这段代码\" --timeout 120","description":"长回复加大超时"}],"loginRequired":"required"}
+]

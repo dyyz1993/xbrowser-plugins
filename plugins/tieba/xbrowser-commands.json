@@ -1,0 +1,3 @@
+[
+  {"name":"hot","description":"获取贴吧热帖","parameters":[{"name":"--name","type":"string","required":false,"description":"贴吧名称（如 \"崩坏3rd\"，不传则取热帖榜）"},{"name":"--limit","type":"number","required":false,"description":"返回数量","default":20}],"loginRequired":"none","output":[{"name":"[].rank","type":"number","required":true},{"name":"[].title","type":"string","required":true},{"name":"[].url","type":"string","required":true}],"examples":[{"cmd":"xbrowser tieba hot --limit 5","description":"百度贴吧用法示例"}]}
+]

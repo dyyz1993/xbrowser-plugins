@@ -1,11 +1,7 @@
 {
-  "_marketplace": {
-    "slug": "xiaohongshu",
-    "url": "https://marketplace.xbrowser.dev"
-  },
   "author": "XBrowser Team",
   "dependencies": {
-    "zod": "^3.24.0"
+    "zod": "^3.25.76"
   },
   "description": "小红书 - 笔记详情、用户信息、搜索、评论采集",
   "keywords": [
@@ -21,7 +17,7 @@
   "main": "index.ts",
   "name": "xbrowser-plugin-xiaohongshu",
   "peerDependencies": {
-    "@dyyz1993/xcli-core": ">=1.0.0"
+    "@dyyz1993/xcli-core": "^0.23.0"
   },
   "type": "module",
   "version": "3.1.1",
@@ -39,9 +35,11 @@
     ],
     "description": "小红书 - 笔记详情、用户信息、搜索、评论采集",
     "name": "xiaohongshu",
-    "requiresLogin": false,
+    "requiresLogin": true,
     "site": "https://www.xiaohongshu.com",
-    "sites": [],
+    "sites": [
+      "https://www.xiaohongshu.com"
+    ],
     "slug": "xiaohongshu",
     "tags": [
       "xiaohongshu"

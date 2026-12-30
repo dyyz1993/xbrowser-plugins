@@ -4,58 +4,45 @@
 
 XBrowser 通义千问插件用于通义千问 (Qianwen) — 会话管理、消息发送、附件上传。
 
-## 安装方式
+## 安装
 
-### 前置要求
-- Node.js >= 18.0.0
-- Chrome 浏览器（推荐最新版本）
+使用 Node.js 20.18.1 及以上版本和 [xbrowser CLI](https://docs.xbrowser.dev/guide/getting-started)。网页操作还需要 Chrome 或 Chromium。在本仓库安装工作区依赖后，进入 `plugins/qianwen` 目录检查源码和访问权限。
 
-### CDP 连接
-```bash
-# macOS
-/Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome --remote-debugging-port=9221
-
-# 使用 --cdp 连接
-xbrowser --cdp 9221 qianwen <command>
+```sh
+xbrowser plugin validate . --publish --json
+xbrowser plugin inspect . --json
 ```
 
-### 登录要求
+确认来源与依赖可信后，运行 `xbrowser plugin install .`。安装会加载代码。也可[从市场安装已审核的版本](https://docs.xbrowser.dev/plugins/using-plugins)。
 
-本插件需要登录才能使用。请先在 Chrome 中登录通义千问，然后通过 `--cdp` 连接。
+<!-- xbrowser:commands -->
+部分操作需要登录或服务凭据。请先核对目标账号与每条命令的要求。
+插件没有列出额外权限，安装前仍需检查源码和本地访问报告。
 
-## 命令列表
+## 命令
 
-| 命令 | 功能 |
-| --- | --- |
-| `list` | 列出所有历史会话 |
-| `new` | 创建新的空白对话 |
-| `open` | 通过标题打开指定会话（模糊匹配） |
-| `chat` | 发送消息并等待 AI 回复 |
-| `attach` | 上传附件（图片或文件） |
+| 名称 | 作用 | 必填参数 | 登录 |
+| --- | --- | --- | --- |
+| `list` | 列出所有历史会话 | — | 需要 |
+| `new` | 创建新的空白对话 | — | 需要 |
+| `open` | 通过标题打开指定会话（模糊匹配） | `--title` | 需要 |
+| `chat` | 发送消息并等待 AI 回复 | `--message` | 需要 |
+| `attach` | 上传附件（图片或文件） | — | 需要 |
 
-## 使用示例
+## 查看用法
 
-```bash
-xbrowser --cdp 9221 qianwen list
+安装后可查看参数和返回字段。以下命令只显示说明。
+
+```sh
+xbrowser plugin schema qianwen --json
+xbrowser qianwen list --help
 ```
-```bash
-xbrowser --cdp 9221 qianwen new
-```
-```bash
-xbrowser --cdp 9221 qianwen open
-```
-```bash
-xbrowser --cdp 9221 qianwen chat
-```
-```bash
-xbrowser --cdp 9221 qianwen attach
-```
+<!-- /xbrowser:commands -->
 
 ## 注意事项
 
-1. 本插件需要登录，请通过 --cdp 连接已登录的浏览器
-2. 避免频繁请求，防止触发反爬
-3. 仅用于学习研究，不得用于商业用途
+1. 遵守站点规则、授权范围与请求频率限制
+2. 仅用于学习研究，不得用于商业用途
 
 ## 许可证
 

@@ -4,70 +4,48 @@
 
 XBrowser 小红书插件用于小红书数据采集。
 
-## 安装方式
+## 安装
 
-### 前置要求
-- Node.js >= 18.0.0
-- Chrome 浏览器（推荐最新版本）
+使用 Node.js 20.18.1 及以上版本和 [xbrowser CLI](https://docs.xbrowser.dev/guide/getting-started)。网页操作还需要 Chrome 或 Chromium。在本仓库安装工作区依赖后，进入 `plugins/xiaohongshu` 目录检查源码和访问权限。
 
-### CDP 连接
-```bash
-# macOS
-/Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome --remote-debugging-port=9221
-
-# 使用 --cdp 连接
-xbrowser --cdp 9221 xiaohongshu <command>
+```sh
+xbrowser plugin validate . --publish --json
+xbrowser plugin inspect . --json
 ```
 
-### 登录要求
+确认来源与依赖可信后，运行 `xbrowser plugin install .`。安装会加载代码。也可[从市场安装已审核的版本](https://docs.xbrowser.dev/plugins/using-plugins)。
 
-本插件需要登录才能使用。请先在 Chrome 中登录小红书，然后通过 `--cdp` 连接。
+<!-- xbrowser:commands -->
+部分操作需要登录或服务凭据。请先核对目标账号与每条命令的要求。
+插件没有列出额外权限，安装前仍需检查源码和本地访问报告。
 
-## 命令列表
+## 命令
 
-| 命令 | 功能 |
-| --- | --- |
-| `detail` | 获取笔记详情（API 拦截） |
-| `notes` | 采集用户笔记列表（API 拦截） |
-| `profile` | 获取用户资料（API 拦截 + DOM 兜底） |
-| `search` | 搜索笔记（API 拦截） |
-| `comments` | 获取笔记评论（API 拦截） |
-| `feed` | 获取首页推荐（API 拦截） |
-| `resolve-url` | 解析小红书短链 |
-| `search-image` | 小红书图片搜索 |
+| 名称 | 作用 | 必填参数 | 登录 |
+| --- | --- | --- | --- |
+| `detail` | 获取笔记详情（API 拦截） | `--note-id` | 需要 |
+| `notes` | 采集用户笔记列表（API 拦截） | `--user-id` | 需要 |
+| `profile` | 获取用户资料（API 拦截 + DOM 兜底） | `--user-id` | 需要 |
+| `search` | 搜索笔记（API 拦截） | `--keyword` | 需要 |
+| `comments` | 获取笔记评论（API 拦截） | `--note-id` | 需要 |
+| `feed` | 获取首页推荐（API 拦截） | — | 需要 |
+| `resolve-url` | 解析小红书短链 | `--url` | 未单独声明 |
+| `search-image` | 小红书图片搜索 | `--query` | 未单独声明 |
 
-## 使用示例
+## 查看用法
 
-```bash
-xbrowser --cdp 9221 xiaohongshu detail
+安装后可查看参数和返回字段。以下命令只显示说明。
+
+```sh
+xbrowser plugin schema xiaohongshu --json
+xbrowser xiaohongshu detail --help
 ```
-```bash
-xbrowser --cdp 9221 xiaohongshu notes
-```
-```bash
-xbrowser --cdp 9221 xiaohongshu profile
-```
-```bash
-xbrowser --cdp 9221 xiaohongshu search
-```
-```bash
-xbrowser --cdp 9221 xiaohongshu comments
-```
-```bash
-xbrowser --cdp 9221 xiaohongshu feed
-```
-```bash
-xbrowser --cdp 9221 xiaohongshu resolve-url
-```
-```bash
-xbrowser --cdp 9221 xiaohongshu search-image
-```
+<!-- /xbrowser:commands -->
 
 ## 注意事项
 
-1. 本插件需要登录，请通过 --cdp 连接已登录的浏览器
-2. 避免频繁请求，防止触发反爬
-3. 仅用于学习研究，不得用于商业用途
+1. 遵守站点规则、授权范围与请求频率限制
+2. 仅用于学习研究，不得用于商业用途
 
 ## 许可证
 

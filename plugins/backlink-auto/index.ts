@@ -545,7 +545,7 @@ export default function (xcli: XCLIAPI): void {
     requiresLogin: true,
     description: '自动注册+提交外链（CDP安全模式，逐站执行）',
     isLogin: async (ctx) => {
-      const page = (ctx as unknown as Record<string, unknown>).page as import('../types').Page | null;
+      const page = (ctx as unknown as Record<string, unknown>).page as import('@xbrowser/plugin-kit/types').Page | null;
       if (!page) return true;
       try {
         const url = page.url();

@@ -1,12 +1,8 @@
 {
-  "_marketplace": {
-    "slug": "backlink-auto",
-    "url": "https://marketplace.xbrowser.dev"
-  },
   "author": "dyyz1993",
   "dependencies": {
     "@xbrowser/plugin-kit": "^0.1.0",
-    "zod": "^3.24.0"
+    "zod": "^3.25.76"
   },
   "description": "自动注册+提交外链（CDP安全模式，CAPTCHA检测）",
   "keywords": [
@@ -17,7 +13,7 @@
   "main": "index.ts",
   "name": "xbrowser-plugin-backlink-auto",
   "peerDependencies": {
-    "@dyyz1993/xcli-core": ">=1.0.0"
+    "@dyyz1993/xcli-core": "^0.23.0"
   },
   "type": "module",
   "version": "3.0.1",
@@ -36,6 +32,13 @@
     "tags": [
       "backlink-auto"
     ],
-    "version": "3.0.1"
+    "version": "3.0.1",
+    "permissions": [
+      "shell",
+      "env-secrets",
+      "filesystem-write",
+      "filesystem-read"
+    ],
+    "requiresLogin": true
   }
 }

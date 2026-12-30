@@ -1,0 +1,3 @@
+[
+  {"name":"search","description":"搜索 YouTube 视频，返回标题/链接/频道/时长","parameters":[{"name":"--query","type":"string","required":true,"description":"搜索关键词"},{"name":"--limit","type":"number","required":false,"description":"返回条数上限（默认 10）"}],"output":[{"name":"query","type":"string","required":true},{"name":"count","type":"number","required":true},{"name":"videos","type":"array","required":true}],"examples":[{"cmd":"xbrowser youtube search --query \"browser automation\"","description":"搜索视频"}]}
+]

@@ -1,3 +1,4 @@
+// The registry queries were adapted from OpenCLI for XBrowser. See NOTICE and LICENSE.
 import { z } from 'zod/v4';
 import type { XCLIAPI, CommandContext } from '@dyyz1993/xcli-core';
 import { ok, fail } from '@dyyz1993/xcli-core';

@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { recognizeIntent, _resetMatchersForTest } from '../../plugins/summarize/matchers/index.js';
 import '../../plugins/summarize/matchers/register-builtin.js';  // 自注册内置匹配器
 import type { Segment } from '../../plugins/summarize/types.js';
-import type { UserAction } from '../../src/recorder/recording-types.js';
+import type { UserAction } from '../../plugins/summarize/types.js';
 
 const mkSeg = (actions: Partial<UserAction>[]): Segment => ({
   id: 's1', site: 'x.com', boundaries: [],

@@ -5,7 +5,13 @@ on:
     tags: ['kit-v*']
 
 jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
   publish:
+    needs: verify
     name: npm publish (@xbrowser/plugin-kit, Trusted Publishing)
     runs-on: ubuntu-latest
     permissions:
